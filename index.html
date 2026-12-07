@@ -7,20 +7,24 @@
     <title>Universal Business Catalogue</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23b89342'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%233d2508'>J</text></svg>">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://hbsvhyiasgpuwxbkytkd.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Google Fonts Inter + Playfair Display + Plus Jakarta Sans -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     <!-- Custom CSS File Link -->
     <link rel="stylesheet" href="style.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/design-tokens.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/catalogue.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/subscription.css?v=20261204">
+    <!-- Prebuilt Tailwind (tools/tailwind). Loaded last, same order as the old CDN. -->
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261207">
 </head>
 
 <body class="flex justify-center items-start min-h-screen bg-[#f4ede0] p-0 overflow-x-hidden">
@@ -1714,13 +1718,9 @@
 
     </div>
 
-    <!-- Supabase CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Razorpay Checkout CDN (non-blocking defer) -->
-    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
-    <!-- QR Code library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="script.js"></script>
+    <!-- Supabase JS (pinned, self-hosted). Razorpay + QR load on demand. -->
+    <script src="assets/vendor/supabase-2.120.0.min.js"></script>
+    <script src="script.js?v=20261207"></script>
     <script src="catalogue-ui/footer-modals.js?v=20261204"></script>
     <script src="catalogue-ui/search-autocomplete.js?v=20261204"></script>
     <script src="catalogue-ui/subscription.js?v=20261204-rzp2"></script>

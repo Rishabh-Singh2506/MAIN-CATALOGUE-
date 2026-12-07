@@ -2996,7 +2996,26 @@ function makeQR() {
   if (!b) return;
   b.innerHTML = '';
   if ($('qrCap')) $('qrCap').textContent = S.name + ($('qrOwner')?.value ? ' • ' + $('qrOwner').value : '');
-  new QRCode(b, { text: $('qrLink')?.value || catLink(), width: 200, height: 200 });
+  loadQRLib().then(() => {
+    b.innerHTML = '';
+    new QRCode(b, { text: $('qrLink')?.value || catLink(), width: 200, height: 200 });
+  }).catch(() => { b.textContent = 'QR could not load. Check internet and try again.'; });
+}
+
+// Load the QR library only when the QR screen is opened (faster first load).
+let qrLibPromise = null;
+function loadQRLib() {
+  if (typeof QRCode === 'function') return Promise.resolve();
+  if (!qrLibPromise) {
+    qrLibPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'assets/vendor/qrcode-1.0.0.min.js';
+      s.onload = () => resolve();
+      s.onerror = () => { qrLibPromise = null; reject(new Error('QR load failed')); };
+      document.head.appendChild(s);
+    });
+  }
+  return qrLibPromise;
 }
 
 function dlQR() {
