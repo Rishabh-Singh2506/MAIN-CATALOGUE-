@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jewel Catalogue — Vintage Heritage Storefront</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23b89342'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%233d2508'>J</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="catalogue-ui/design-tokens.css?v=20261204" />
+  <link rel="stylesheet" href="catalogue-ui/catalogue.css?v=20261204" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4ede0;
+      color: #2c221e;
+    }
+    .font-serif-vintage {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 bg-[#f4ede0]">
+  <div class="w-full max-w-md min-h-screen sm:min-h-[780px] bg-[#fffdf8] sm:rounded-3xl shadow-2xl overflow-hidden border border-[#dfd3b9] flex flex-col justify-between">
+
+    <!-- Top Antique Gold Bar: Language Selector + Home / Logout (when logged in) -->
+    <div>
+      <div class="bg-[#b89342] text-white px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-language text-sm opacity-90"></i>
+          <select id="langSelect" aria-label="Language"
+            class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none border border-white/25 transition">
+            <option value="hi" class="text-[#2c221e]">हिन्दी (HI)</option>
+            <option value="en" class="text-[#2c221e]">English (EN)</option>
+            <option value="bn" class="text-[#2c221e]">বাংলা (BN)</option>
+            <option value="ta" class="text-[#2c221e]">தமிழ் (TA)</option>
+          </select>
+        </div>
+
+        <!-- Upper-Right Home & Logout (Shown when logged in) -->
+        <div id="landingAuthActions" class="hidden flex items-center gap-2">
+          <a href="./?from=landing" onclick="markLandingEntered()" id="t_home_btn"
+            class="bg-[#5c1d24] hover:bg-[#4a151b] text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-house text-[11px]"></i>
+            <span>Home</span>
+          </a>
+          <button type="button" onclick="logoutFromLanding()" id="t_logout_btn"
+            class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-white/30 flex items-center gap-1 transition"
+            title="Logout">
+            <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MADE IN INDIA Banner -->
+      <div class="px-6 pt-6 pb-2 text-center">
+        <div class="flex items-center justify-center gap-2.5">
+          <svg class="w-7 h-5 rounded-sm shadow-sm border border-[#dfd3b9]" viewBox="0 0 36 24" aria-hidden="true">
+            <rect width="36" height="8" fill="#FF9933"/>
+            <rect y="8" width="36" height="8" fill="#FFFFFF"/>
+            <rect y="16" width="36" height="8" fill="#138808"/>
+            <circle cx="18" cy="12" r="3.2" fill="none" stroke="#000080" stroke-width="0.9"/>
+            <circle cx="18" cy="12" r="0.8" fill="#000080"/>
+          </svg>
+          <span class="font-extrabold tracking-wider text-lg text-[#2c221e]">MADE IN INDIA</span>
+          <svg class="w-7 h-5 rounded-sm shadow-sm border border-[#dfd3b9]" viewBox="0 0 36 24" aria-hidden="true">
+            <rect width="36" height="8" fill="#FF9933"/>
+            <rect y="8" width="36" height="8" fill="#FFFFFF"/>
+            <rect y="16" width="36" height="8" fill="#138808"/>
+            <circle cx="18" cy="12" r="3.2" fill="none" stroke="#000080" stroke-width="0.9"/>
+            <circle cx="18" cy="12" r="0.8" fill="#000080"/>
+          </svg>
+        </div>
+        <p id="t_made_in_india_sub" class="text-[11px] text-[#6d5d4e] mt-1 font-medium">
+          आप भारत में निर्मित ऐप का उपयोग कर रहे हैं।
+        </p>
+      </div>
+
+      <!-- Vintage Circular Gold Emblem -->
+      <div class="flex flex-col items-center pt-4 pb-3 px-6">
+        <div class="w-28 aspect-square rounded-full bg-gradient-to-br from-[#e7c979] via-[#c5a25d] to-[#987228] p-1 shadow-lg border-2 border-[#dfd3b9] flex items-center justify-center transition-transform duration-300 hover:scale-[1.03]">
+          <div class="w-full h-full rounded-full bg-gradient-to-br from-[#f3dc98] to-[#b89342] flex flex-col items-center justify-center text-[#3d2508] shadow-inner">
+            <span class="font-serif-vintage text-3xl font-extrabold leading-none tracking-tight">Jewel</span>
+            <span class="text-[9px] font-extrabold tracking-[0.22em] uppercase mt-0.5 text-[#5c1d24]">CATALOGUE</span>
+          </div>
+        </div>
+        <h1 id="t_title" class="mt-3 text-xl font-extrabold text-[#2c221e] font-serif-vintage">
+          अपना डिजिटल कैटलॉग शुरू करें
+        </h1>
+        <p id="t_subtitle" class="text-xs text-[#6d5d4e] text-center mt-1 leading-relaxed">
+          भाषा चुनें और अपना ईमेल व फ़ोन नंबर डालकर सेव करें। वेरिफिकेशन के बाद आप सीधे प्रोडक्ट जोड़ने वाले पेज पर पहुँचेंगे।
+        </p>
+      </div>
+
+      <!-- Main Form (Email + Phone + OTP Verification before Add Product) -->
+      <div class="px-6 py-4 space-y-3.5">
+        <div id="landingAccountStep" class="space-y-3">
+          <div id="landingAccountBadge" class="hidden bg-[#f6eedb] border border-[#b89342]/50 rounded-xl px-3 py-2 text-[11px] font-bold text-[#5c1d24] flex items-center justify-between">
+            <span>Create New Account — Email &amp; Phone</span>
+            <button type="button" onclick="closeLandingCreateAccount()" class="text-[#6d5d4e] hover:text-[#2c221e] underline text-[10px]">Cancel</button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-10 rounded-xl bg-[#faf6ee] border border-[#dfd3b9] flex items-center justify-center text-[#8f6e27]">
+              <i class="fa-regular fa-envelope text-base"></i>
+            </span>
+            <input id="landingEmail" type="email" placeholder="Enter Email Address *"
+              class="flex-1 border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2.5 text-sm text-[#2c221e] placeholder-[#9c8c78] focus:outline-none focus:border-[#b89342] transition" />
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-10 rounded-xl bg-[#faf6ee] border border-[#dfd3b9] flex items-center justify-center text-[#8f6e27]">
+              <i class="fa-solid fa-phone text-sm"></i>
+            </span>
+            <input id="landingPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="Enter 10-Digit Phone Number *"
+              class="flex-1 border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2.5 text-sm text-[#2c221e] placeholder-[#9c8c78] focus:outline-none focus:border-[#b89342] transition" />
+          </div>
+
+          <div id="landingStoreNameWrap" class="hidden flex items-center gap-3">
+            <span class="w-9 h-10 rounded-xl bg-[#faf6ee] border border-[#dfd3b9] flex items-center justify-center text-[#8f6e27]">
+              <i class="fa-solid fa-store text-sm"></i>
+            </span>
+            <input id="landingStoreName" type="text" placeholder="Store Name (Optional)"
+              class="flex-1 border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2.5 text-sm text-[#2c221e] placeholder-[#9c8c78] focus:outline-none focus:border-[#b89342] transition" />
+          </div>
+
+          <button id="t_btn_next" type="button" onclick="continueToApp()"
+            class="w-full bg-[#b89342] hover:bg-[#9f7c30] text-white font-bold py-3 rounded-xl shadow-md text-sm tracking-wide transition">
+            सेव करें व आगे बढ़ें
+          </button>
+        </div>
+
+        <!-- Step 2: 6-Digit Email OTP Verification on Landing -->
+        <div id="landingOtpStep" class="hidden space-y-3 bg-[#faf6ee] border border-[#dfd3b9] rounded-2xl p-4">
+          <p id="landingOtpHint" class="text-xs font-bold text-[#5c1d24] text-center">OTP sent to your email</p>
+          <input id="landingOtpInput" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-Digit OTP"
+            class="w-full border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2.5 text-sm text-center font-bold tracking-widest text-[#2c221e] focus:outline-none focus:border-[#b89342]" />
+          <button id="landingVerifyOtpBtn" type="button" onclick="verifyLandingOtpAndOpenAddProduct()"
+            class="w-full bg-[#5c1d24] hover:bg-[#4a151b] text-white font-bold py-3 rounded-xl shadow-md text-sm transition">
+            Verify &amp; Open Add Product
+          </button>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <button type="button" onclick="continueToApp()" class="text-[#8f6e27] font-bold hover:underline">Resend OTP</button>
+            <button type="button" onclick="backToLandingAccountStep()" class="text-[#6d5d4e] hover:underline">Change Email / Phone</button>
+          </div>
+        </div>
+
+        <!-- Temporary 6-Digit PIN Login (No OTP) -->
+        <div id="landingPinSection" class="pt-2 border-t border-[#dfd3b9]/70 space-y-2">
+          <label class="block text-[11px] font-bold text-[#6d5d4e]">Quick 6-Digit PIN Login</label>
+          <div class="flex items-center gap-2">
+            <input id="landingPinInput" type="password" maxlength="6" inputmode="numeric" placeholder="6-digit PIN"
+              class="flex-1 border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2 text-sm text-[#2c221e] tracking-widest focus:outline-none focus:border-[#b89342]" />
+            <button type="button" onclick="loginWithLandingPin()"
+              class="bg-[#5c1d24] hover:bg-[#4a151b] text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">
+              PIN Login
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <a href="./?from=landing&catalogue=1" onclick="markLandingEntered()" id="t_skip_link"
+            class="font-semibold text-[#5c1d24] hover:underline">
+            सीधे कैटलॉग देखें →
+          </a>
+          <button type="button" onclick="openLandingCreateAccount()" id="t_create_acc"
+            class="font-bold text-[#9f7c30] hover:underline bg-transparent border-0 p-0 cursor-pointer">
+            Create New Account
+          </button>
+        </div>
+
+        <p id="statusMsg" class="text-xs font-semibold text-center text-[#5c1d24] hidden"></p>
+      </div>
+    </div>
+
+    <!-- Bottom Help / Support & Mandatory Legal Footer -->
+    <footer class="bg-[#231a16] border-t-2 border-[#b89342] px-5 py-4 text-xs text-[#f6eedb] space-y-3">
+      <div class="flex items-center justify-between">
+        <a href="./?from=landing&catalogue=1" onclick="markLandingEntered()" class="flex items-center gap-2 font-bold text-[#fffdf8] hover:text-[#e5c776] transition">
+          <span class="w-6 h-5 rounded bg-red-600 text-white flex items-center justify-center text-[10px]">
+            <i class="fa-solid fa-play"></i>
+          </span>
+          <span id="t_how_works">How app works ?</span>
+        </a>
+        <div class="flex items-center gap-2 text-right">
+          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm shadow-sm">
+            <i class="fa-brands fa-whatsapp"></i>
+          </span>
+          <div class="leading-tight">
+            <div class="font-bold text-[#fffdf8]">Help Desk</div>
+            <div class="text-[10px] text-[#e5c776]">09 AM - 06 PM</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2.5 border-t border-[#e5c776]/20 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px]">
+        <button type="button" data-policy="about" class="hover:text-[#e5c776] font-medium transition">About</button>
+        <button type="button" data-policy="privacy" class="hover:text-[#e5c776] font-medium transition">Privacy Policy</button>
+        <button type="button" data-policy="terms" class="hover:text-[#e5c776] font-medium transition">Terms &amp; Conditions</button>
+        <button type="button" data-policy="refund" class="hover:text-[#e5c776] font-medium transition">Refund Policy</button>
+        <button type="button" data-policy="disclaimer" class="hover:text-[#e5c776] font-medium transition">Disclaimer</button>
+      </div>
+      <p class="text-center text-[10px] text-[#dfd3b9]/75">&copy; 2026 Jewel Catalogue &bull; Made in India</p>
+    </footer>
+  </div>
+
+  <script src="catalogue-ui/footer-modals.js?v=20261204"></script>
+
+  <script>
+    const SUPA_URL = 'https://hbsvhyiasgpuwxbkytkd.supabase.co';
+    const SUPA_KEY = 'sb_publishable_D9T2ML4EXmx1mdu6qwkMVQ_WU49_Z6M';
+    const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+    let landingOtpSending = false;
+    let landingOtpVerifying = false;
+
+    const I18N = {
+      hi: {
+        made_in_india_sub: 'आप भारत में निर्मित ऐप का उपयोग कर रहे हैं।',
+        title: 'अपना डिजिटल कैटलॉग शुरू करें',
+        subtitle: 'भाषा चुनें और अपना ईमेल व फ़ोन नंबर डालकर सेव करें। वेरिफिकेशन के बाद आप सीधे प्रोडक्ट जोड़ने वाले पेज पर पहुँचेंगे।',
+        btn_next: 'सेव करें व आगे बढ़ें',
+        skip_link: 'सीधे कैटलॉग देखें →',
+        create_acc: 'नया अकाउंट बनाएं',
+        how_works: 'ऐप कैसे काम करता है?'
+      },
+      en: {
+        made_in_india_sub: 'You are using an app made in India.',
+        title: 'Start Your Digital Catalogue',
+        subtitle: 'Enter your email & phone number and save to continue. Once verified, you will go straight to the Add Product page.',
+        btn_next: 'Save & Continue',
+        skip_link: 'Open Catalogue Directly →',
+        create_acc: 'Create New Account',
+        how_works: 'How app works ?'
+      },
+      bn: {
+        made_in_india_sub: 'আপনি ভারতে তৈরি অ্যাপ ব্যবহার করছেন।',
+        title: 'আপনার ডিজিটাল ক্যাটালগ শুরু করুন',
+        subtitle: 'ইমেইল ও ফোন নম্বর দিয়ে সেভ করে এগিয়ে যান। যাচাই হলেই সরাসরি প্রোডাক্ট যোগ করার পেজে যাবেন।',
+        btn_next: 'সেভ করে এগিয়ে যান',
+        skip_link: 'সরাসরি ক্যাটালগ দেখুন →',
+        create_acc: 'নতুন অ্যাকাউন্ট তৈরি করুন',
+        how_works: 'অ্যাপ কীভাবে কাজ করে?'
+      },
+      ta: {
+        made_in_india_sub: 'நீங்கள் இந்தியாவில் உருவாக்கப்பட்ட செயலியைப் பயன்படுத்துகிறீர்கள்.',
+        title: 'உங்கள் டிஜிட்டல் பட்டியலைத் தொடங்குங்கள்',
+        subtitle: 'மின்னஞ்சல் மற்றும் தொலைபேசி எண்ணைச் சேமித்து தொடரவும். சரிபார்த்ததும் தயாரிப்பு சேர்க்கும் பக்கத்திற்குச் செல்வீர்கள்.',
+        btn_next: 'சேமித்து தொடரவும்',
+        skip_link: 'பட்டியலை நேரடியாகக் காண்க →',
+        create_acc: 'புதிய கணக்கை உருவாக்கவும்',
+        how_works: 'செயலி எப்படி செயல்படுகிறது?'
+      }
+    };
+
+    function deriveStoreNameFromEmail(email) {
+      const localPart = (email || '').split('@')[0] || 'My Store';
+      const cleaned = localPart.replace(/[._-]+/g, ' ').replace(/\d+/g, ' ').trim();
+      const titled = cleaned
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ');
+      return (titled || 'My Store') + ' Store';
+    }
+
+    function applyClientTranslation(lang) {
+      const dict = I18N[lang] || I18N.hi;
+      document.documentElement.lang = lang;
+      localStorage.setItem('ubc_lang', lang);
+      Object.entries(dict).forEach(([k, v]) => {
+        const el = document.getElementById('t_' + k);
+        if (el) el.textContent = v;
+      });
+    }
+
+    function setStatus(msg, isOk) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = msg;
+      el.className = 'text-xs font-semibold text-center ' + (isOk ? 'text-emerald-700' : 'text-[#5c1d24]');
+      el.classList.remove('hidden');
+    }
+
+    function markLandingEntered() {
+      try { sessionStorage.setItem('ubc_landing_seen', '1'); } catch (e) {}
+    }
+
+    function openLandingCreateAccount() {
+      document.getElementById('landingAccountBadge')?.classList.remove('hidden');
+      document.getElementById('landingStoreNameWrap')?.classList.remove('hidden');
+      document.getElementById('landingPinSection')?.classList.add('hidden');
+      document.getElementById('landingOtpStep')?.classList.add('hidden');
+      document.getElementById('landingAccountStep')?.classList.remove('hidden');
+      const emailEl = document.getElementById('landingEmail');
+      const phoneEl = document.getElementById('landingPhone');
+      if (emailEl && !emailEl.value.trim()) emailEl.focus();
+      else if (phoneEl) phoneEl.focus();
+      setStatus('Please enter your email & 10-digit phone number to create your account.', false);
+    }
+
+    function closeLandingCreateAccount() {
+      document.getElementById('landingAccountBadge')?.classList.add('hidden');
+      document.getElementById('landingStoreNameWrap')?.classList.add('hidden');
+      document.getElementById('landingPinSection')?.classList.remove('hidden');
+      document.getElementById('statusMsg')?.classList.add('hidden');
+    }
+
+    function backToLandingAccountStep() {
+      document.getElementById('landingOtpStep')?.classList.add('hidden');
+      document.getElementById('landingAccountStep')?.classList.remove('hidden');
+    }
+
+    async function continueToApp() {
+      if (landingOtpSending) return;
+      const email = (document.getElementById('landingEmail')?.value || '').trim().toLowerCase();
+      const rawPhone = (document.getElementById('landingPhone')?.value || '').trim();
+      const phoneDigits = rawPhone.replace(/\D/g, '');
+      const customStoreName = (document.getElementById('landingStoreName')?.value || '').trim();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('landingEmail')?.focus();
+        return setStatus('Please enter a valid email address.');
+      }
+      if (phoneDigits.length < 10) {
+        document.getElementById('landingPhone')?.focus();
+        return setStatus('Please enter a valid 10-digit phone number.');
+      }
+
+      const storeName = customStoreName || deriveStoreNameFromEmail(email);
+      localStorage.setItem('ubc_landing_draft', JSON.stringify({
+        lang: document.getElementById('langSelect').value,
+        email,
+        mobile: rawPhone,
+        derivedStoreName: storeName,
+        addProductAfterAuth: true
+      }));
+      markLandingEntered();
+
+      const btn = document.getElementById('t_btn_next');
+      landingOtpSending = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving & Sending OTP...'; }
+
+      try {
+        const { error } = await sb.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: true }
+        });
+
+        if (error) {
+          // If rate-limited or OTP needs modal retry, still forward to auth signup gate (NOT unauthenticated addProduct)
+          if (error.status === 429 || /rate limit|security purposes/i.test(error.message || '')) {
+            setStatus('OTP recently sent. Opening account verification...', false);
+            window.location.href = './?auth=signup&addProduct=1';
+            return;
+          }
+          return setStatus('Could not send OTP: ' + (error.message || 'Try again'));
+        }
+
+        document.getElementById('landingOtpHint').textContent = '6-digit OTP sent to ' + email;
+        document.getElementById('landingAccountStep')?.classList.add('hidden');
+        document.getElementById('landingOtpStep')?.classList.remove('hidden');
+        document.getElementById('landingOtpInput')?.focus();
+        setStatus('Details saved! Enter the 6-digit OTP sent to your email.', true);
+      } catch (err) {
+        setStatus('Network error while sending OTP. Please try again.');
+      } finally {
+        landingOtpSending = false;
+        if (btn) {
+          btn.disabled = false;
+          const lang = document.getElementById('langSelect').value;
+          btn.textContent = (I18N[lang] || I18N.hi).btn_next;
+        }
+      }
+    }
+
+    async function verifyLandingOtpAndOpenAddProduct() {
+      if (landingOtpVerifying) return;
+      const email = (document.getElementById('landingEmail')?.value || '').trim().toLowerCase();
+      const phone = (document.getElementById('landingPhone')?.value || '').trim();
+      const customStoreName = (document.getElementById('landingStoreName')?.value || '').trim();
+      const token = (document.getElementById('landingOtpInput')?.value || '').replace(/\D/g, '');
+
+      if (!email || !email.includes('@')) return setStatus('Valid email required.');
+      if (phone.replace(/\D/g, '').length < 10) return setStatus('Valid 10-digit phone number required.');
+      if (token.length < 6) return setStatus('Please enter the 6-digit OTP.');
+
+      const btn = document.getElementById('landingVerifyOtpBtn');
+      landingOtpVerifying = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying & Saving...'; }
+
+      try {
+        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+        if (error || !data?.user) {
+          return setStatus(error?.message || 'Invalid or expired OTP.');
+        }
+
+        const userUUID = data.user.id;
+        const storeName = customStoreName || deriveStoreNameFromEmail(email);
+
+        let { data: storeData } = await sb
+          .from('store_settings')
+          .select('id, store_name')
+          .eq('user_id', userUUID)
+          .maybeSingle();
+
+        if (storeData) {
+          await sb
+            .from('store_settings')
+            .update({
+              email,
+              username: email,
+              mobile: phone,
+              whatsapp: phone,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', storeData.id)
+            .eq('user_id', userUUID);
+        } else {
+          const { data: createdStore, error: storeErr } = await sb
+            .from('store_settings')
+            .insert([{
+              user_id: userUUID,
+              store_name: storeName,
+              owner_name: storeName.replace(/\s+Store$/i, ''),
+              mobile: phone,
+              whatsapp: phone,
+              email,
+              username: email,
+              address: 'Not Provided',
+              gold_rate_24k: 75000,
+              silver_rate_kg: 90000,
+              updated_at: new Date().toISOString()
+            }])
+            .select('id, store_name')
+            .single();
+
+          if (storeErr || !createdStore) {
+            return setStatus('Could not save account: ' + (storeErr?.message || 'Unknown error'));
+          }
+          storeData = createdStore;
+        }
+
+        localStorage.setItem('ubc_owner_session', JSON.stringify({
+          store_id: String(storeData.id),
+          user_id: userUUID,
+          username: email
+        }));
+        localStorage.removeItem('ubc_landing_draft');
+        markLandingEntered();
+        setStatus('Account verified! Opening Add Product...', true);
+        window.location.href = './?store=' + encodeURIComponent(storeData.id) + '&addProduct=1';
+      } catch (err) {
+        setStatus('Verification failed. Please try again.');
+      } finally {
+        landingOtpVerifying = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify & Open Add Product'; }
+      }
+    }
+
+    async function loginWithLandingPin() {
+      const pin = (document.getElementById('landingPinInput')?.value || '').trim();
+      if (!/^\d{6}$/.test(pin)) return setStatus('Enter valid 6-digit PIN.');
+      const { data, error } = await sb
+        .from('temp_pin_login')
+        .select('store_id, email')
+        .eq('pin', pin)
+        .maybeSingle();
+      if (error || !data?.store_id) return setStatus('Invalid 6-digit PIN.');
+
+      localStorage.setItem('ubc_owner_session', JSON.stringify({
+        store_id: String(data.store_id),
+        username: data.email || 'pin-owner',
+        pin_login: true
+      }));
+      markLandingEntered();
+      window.location.href = './?store=' + encodeURIComponent(data.store_id) + '&addProduct=1';
+    }
+
+    async function refreshLandingAuthState() {
+      let loggedIn = false;
+      try {
+        const saved = JSON.parse(localStorage.getItem('ubc_owner_session') || 'null');
+        if (saved && saved.store_id && saved.pin_login) {
+          loggedIn = true;
+        } else {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session && session.user && saved && saved.store_id) {
+            loggedIn = true;
+          }
+        }
+      } catch (e) {}
+      const authWrap = document.getElementById('landingAuthActions');
+      if (authWrap) authWrap.classList.toggle('hidden', !loggedIn);
+    }
+
+    async function logoutFromLanding() {
+      localStorage.removeItem('ubc_owner_session');
+      try { await sb.auth.signOut(); } catch (e) {}
+      await refreshLandingAuthState();
+      setStatus('Logged out successfully.', true);
+    }
+
+    document.getElementById('langSelect').addEventListener('change', (e) => applyClientTranslation(e.target.value));
+    const savedLang = localStorage.getItem('ubc_lang') || 'hi';
+    document.getElementById('langSelect').value = savedLang;
+    applyClientTranslation(savedLang);
+    refreshLandingAuthState();
+  </script>
+</body>
+</html>

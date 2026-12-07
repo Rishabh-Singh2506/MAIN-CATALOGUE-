@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Business Catalogue</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23b89342'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%233d2508'>J</text></svg>">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts Inter + Playfair Display + Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS File Link -->
+    <link rel="stylesheet" href="style.css?v=20261204">
+    <link rel="stylesheet" href="catalogue-ui/design-tokens.css?v=20261204">
+    <link rel="stylesheet" href="catalogue-ui/catalogue.css?v=20261204">
+    <link rel="stylesheet" href="catalogue-ui/subscription.css?v=20261204">
+</head>
+
+<body class="flex justify-center items-start min-h-screen bg-[#f4ede0] p-0 overflow-x-hidden">
+
+    <!-- Full-Screen Responsive Frame Container -->
+    <div id="appMainContainer"
+        class="w-full max-w-full bg-[#faf6ee] min-h-screen flex flex-col relative border-0 overflow-x-hidden overflow-y-auto">
+
+        <!-- ========================================== -->
+        <!-- HAMBURGER SIDEBAR OVERLAY START (OWNER)    -->
+        <!-- ========================================== -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-50 hidden transition-opacity"
+            onclick="toggleHamburgerMenu()"></div>
+
+        <div id="hamburgerSidebar"
+            class="fixed top-0 left-0 bottom-0 w-72 bg-white z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
+
+            <!-- Sidebar Header with Dynamic User Info -->
+            <div class="bg-[#d4af37] text-white p-4 flex flex-col space-y-1 shadow-md flex-shrink-0">
+                <div class="flex justify-between items-center">
+                    <span id="sidebarMobileDisplay" class="text-base font-bold">Add Mobile No.</span>
+                    <button onclick="toggleHamburgerMenu()" class="text-white text-lg focus:outline-none"><i
+                            class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p id="sidebarEmailDisplay" class="text-xs opacity-90 truncate">Add Email in Profile</p>
+                <div class="pt-2">
+                    <button onclick="menuAction('Subscription'); toggleHamburgerMenu();"
+                        class="bg-white text-amber-800 font-bold text-xs px-3 py-1.5 rounded-full shadow-sm flex items-center space-x-1.5 w-max hover:bg-amber-50 transition">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>Upgrade Plan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar Scrollable Menu Links (Updated as per instructions) -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs text-slate-700">
+                <!-- 1. My Profile -> Opens Store Profile (with Edit button at bottom) -->
+                <a href="#" onclick="openMyProfileFromMenu(); toggleHamburgerMenu();"
+                    class="flex items-center space-x-3 font-semibold text-slate-800 hover:text-amber-600 transition">
+                    <span class="text-blue-500 text-sm"><i class="fa-solid fa-user"></i></span>
+                    <span>My Profile</span>
+                </a>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold text-slate-400 tracking-wider">QUICK ACTIONS</p>
+                    <a href="#" onclick="menuAction('Quick Bulk Upload')"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-amber-500 text-sm"><i class="fa-solid fa-bolt"></i></span>
+                        <span>Quick Bulk Upload</span>
+                    </a>
+                    <!-- Add Product Removed from Hamburger Menu -->
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold text-slate-400 tracking-wider">CONFIGURATION</p>
+                    <!-- Manage Categories Removed from Hamburger Menu -->
+                    
+                    <!-- Settings Kept -->
+                    <a href="#" onclick="openSettingsPage(); toggleHamburgerMenu();"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-slate-600 text-sm"><i class="fa-solid fa-gear"></i></span>
+                        <span>Settings</span>
+                    </a>
+
+                    <!-- Metal Rates -->
+                    <a href="#" onclick="switchScreen('metalRatesScreen'); toggleHamburgerMenu();"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-amber-600 text-sm"><i class="fa-solid fa-sack-dollar"></i></span>
+                        <span>Metal Rates</span>
+                    </a>
+
+                    <!-- Subscription & Upgrade Plans -->
+                    <a href="#" onclick="if(window.openSubscriptionModal){openSubscriptionModal('hamburger_menu');}else{menuAction('Subscription');} toggleHamburgerMenu();"
+                        class="flex items-center justify-between font-medium hover:text-amber-600 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-amber-500 text-sm"><i class="fa-solid fa-crown"></i></span>
+                            <span>Subscription</span>
+                        </div>
+                        <span class="text-[9px] bg-[#5c1d24] text-white px-2 py-0.5 rounded-full font-bold">Upgrade</span>
+                    </a>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold text-slate-400 tracking-wider">DISPLAY & PREVIEW</p>
+                    <!-- View Catalog -> Opens Owner's Client View Catalog -->
+                    <a href="#" onclick="openOwnerClientCatalog(); toggleHamburgerMenu();"
+                        class="flex items-center justify-between font-medium hover:text-amber-600 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-emerald-500 text-sm"><i class="fa-solid fa-bag-shopping"></i></span>
+                            <span>View Catalogue</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </a>
+                    <!-- Store Profile -> Opens Read-Only Store Profile -->
+                    <a href="#" onclick="openReadOnlyStoreProfile(); toggleHamburgerMenu();"
+                        class="flex items-center justify-between font-medium hover:text-amber-600 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-blue-500 text-sm"><i class="fa-solid fa-store"></i></span>
+                            <span>Store Profile</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </a>
+                    <!-- Deleted Products -> Recycle Bin / Redeploy -->
+                    <a href="#" onclick="toggleHamburgerMenu(); openDeletedProductsModal();"
+                        class="flex items-center justify-between font-medium hover:text-rose-600 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-rose-500 text-sm"><i class="fa-solid fa-trash-arrow-up"></i></span>
+                            <span>Deleted Products</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </a>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2 pb-6">
+                    <!-- Privacy Policy -> Opens Policy Modal -->
+                    <a href="#" onclick="toggleHamburgerMenu(); if(window.openPolicyModal){openPolicyModal('privacy');}else{alertBox('Privacy Policy');}"
+                        class="flex items-center justify-between font-medium hover:text-amber-600 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-amber-600 text-sm"><i class="fa-solid fa-file-contract"></i></span>
+                            <span>Privacy Policy</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </a>
+                    <!-- Logout -> Confirmation Modal then Full Logout to Client View -->
+                    <a href="#" onclick="toggleHamburgerMenu(); openLogoutConfirmModal();"
+                        class="flex items-center space-x-3 font-semibold text-rose-600 hover:text-rose-700 transition pt-2">
+                        <span class="text-sm"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- HAMBURGER SIDEBAR OVERLAY END              -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- OWNER DASHBOARD WRAPPER (HIDDEN BY DEFAULT)-->
+        <!-- ========================================== -->
+        <div id="ownerDashboardWrapper" class="hidden flex-col flex-1 h-full overflow-hidden">
+
+            <!-- Top Header Common (Owner) -->
+            <div class="bg-[#d4af37] text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0 z-10">
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleHamburgerMenu()"
+                        class="text-xl focus:outline-none hover:opacity-80 transition"><i
+                            class="fa-solid fa-bars"></i></button>
+                    <h1 id="headerStoreName" class="text-lg font-bold tracking-wide truncate max-w-[180px]">Your Store Name
+                    </h1>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="bg-[#5c1d24] hover:bg-[#4a151b] px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home"><i class="fa-solid fa-house"></i><span>Home</span></a>
+                    <button type="button" data-sub-open="owner_header" data-sub-nav-upgrade="1"
+                        class="cat-nav-upgrade-btn"
+                        title="Upgrade Plan">
+                        <i class="fa-solid fa-crown text-[11px]"></i>
+                        <span data-sub-nav-label>Upgrade</span>
+                    </button>
+                    <button onclick="openOwnerClientCatalog()"
+                        class="bg-white/25 hover:bg-white/35 px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="View Catalogue"><i class="fa-solid fa-bag-shopping"></i><span>View Catalogue</span></button>
+                    <button onclick="openReadOnlyStoreProfile()"
+                        class="bg-amber-600/40 p-2 rounded-full text-white text-sm focus:outline-none"
+                        title="Store Profile"><i class="fa-solid fa-store"></i></button>
+                    <button onclick="openShareModal()"
+                        class="bg-amber-600/40 p-2 rounded-full text-white text-sm focus:outline-none"
+                        title="Share Store"><i class="fa-solid fa-share-nodes"></i></button>
+                </div>
+            </div>
+
+            <!-- Main Tab Navigation Bar (Owner) -->
+            <div
+                class="bg-white flex items-center border-b border-slate-200 shadow-sm sticky top-0 z-10 flex-shrink-0 overflow-x-auto no-scrollbar whitespace-nowrap px-2 space-x-4">
+                <button onclick="switchTab('catalogue')" id="tabCatalogue"
+                    class="inline-flex items-center space-x-1 py-3 border-b-2 border-amber-600 text-amber-700 font-bold text-sm px-4 transition flex-shrink-0">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span>Catalogue</span>
+                </button>
+                <button onclick="switchTab('customers')" id="tabCustomers"
+                    class="inline-flex items-center space-x-1 py-3 text-slate-500 font-medium text-sm px-4 hover:text-slate-700 transition flex-shrink-0">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Customers</span>
+                </button>
+                <button onclick="switchTab('finance')" id="tabFinance"
+                    class="inline-flex items-center space-x-1 py-3 text-slate-500 font-medium text-sm px-4 hover:text-slate-700 transition flex-shrink-0">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                    <span>Finance</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: CATALOGUE DASHBOARD START -->
+            <div id="contentCatalogue" class="flex flex-col flex-1 overflow-y-auto pb-24">
+                <div class="p-4 space-y-4">
+                    <!-- Trial & Storage Quota Widget -->
+                    <div id="ownerDashSubWidget"></div>
+                    <!-- Feature Tiles Vertical Large Buttons -->
+                    <div class="flex flex-col gap-3">
+                        <div onclick="switchScreen('addProductScreen')"
+                            class="bg-white border-2 border-amber-300 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-amber-50/50 transition relative group">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-folder-plus"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Add Product</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-amber-600"></i>
+                        </div>
+
+                        <div onclick="openOwnerClientCatalog()"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-slate-50 transition relative">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-binoculars"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">View Products</span>
+                            </div>
+                            <span id="dashProdCountBadge"
+                                class="bg-amber-500 text-white text-xs px-2.5 py-1 rounded-full font-bold">0</span>
+                        </div>
+
+                        <div onclick="switchScreen('categoriesScreen')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Manage Categories</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                        </div>
+
+                        <div onclick="switchTab('finance')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Jewel Estimate</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                        </div>
+
+                        <div onclick="alertBox('Bulk Upload Coming Soon!')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-clone"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Bulk Upload</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                        </div>
+
+                        <div onclick="alertBox('Store QR Code')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-qrcode"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Store QR</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                        </div>
+
+                        <div onclick="alertBox('Daily Post Maker')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-image"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Daily Post</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                        </div>
+
+                        <div onclick="openOwnerClientCatalog()"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-photo-film"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Gallery</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                        </div>
+
+                        <div onclick="openDeletedProductsModal()"
+                            class="bg-white border border-rose-200 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-rose-50/40 transition">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center text-rose-600 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-trash-arrow-up"></i>
+                                </div>
+                                <span class="text-base font-bold text-slate-800">Deleted Products</span>
+                            </div>
+                            <span id="dashDeletedCountBadge"
+                                class="bg-rose-500 text-white text-xs px-2.5 py-1 rounded-full font-bold">0</span>
+                        </div>
+                    </div>
+
+                    <!-- View Catalogue & Share Button -->
+                    <div class="flex space-x-2">
+                        <button onclick="openOwnerClientCatalog()"
+                            class="flex-1 bg-gradient-to-r from-lime-400 to-emerald-400 text-slate-900 font-bold py-3.5 px-4 rounded-full shadow-lg flex items-center justify-center space-x-2 hover:opacity-95 transition">
+                            <span class="bg-white/70 p-1.5 rounded-full text-slate-900 text-xs"><i
+                                    class="fa-solid fa-bag-shopping"></i></span>
+                            <span class="text-sm">View Catalogue</span>
+                        </button>
+                        <button onclick="openShareModal()"
+                            class="bg-emerald-600 text-white px-5 py-3.5 rounded-full text-xs font-bold flex items-center space-x-1.5 shadow-lg hover:bg-emerald-700 transition">
+                            <i class="fa-solid fa-share-nodes text-sm"></i>
+                            <span>Share / Copy</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 1: CATALOGUE DASHBOARD END -->
+
+            <!-- TAB 2: CUSTOMERS TAB START -->
+            <div id="contentCustomers" class="hidden flex flex-col flex-1 overflow-y-auto pb-24">
+                <div class="p-4 space-y-4">
+                    <div class="grid grid-cols-3 gap-3">
+                        <div onclick="alertBox('Opening All Customers...')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition relative">
+                            <span
+                                class="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                            <div
+                                class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-2 text-lg">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700 leading-tight">All Customers</span>
+                        </div>
+
+                        <div onclick="alertBox('Opening Add Customer Form...')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div
+                                class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-2 text-lg">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700 leading-tight">Add Customer</span>
+                        </div>
+
+                        <div onclick="alertBox('Opening WhatsApp Message Center...')"
+                            class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                            <div
+                                class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-2 text-lg">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700 leading-tight">Send Message</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <h3 class="text-xs font-bold text-amber-700 uppercase tracking-wider">Recent Customer Activity</h3>
+                        <p class="text-xs text-slate-500">No recent customer interactions found. Start by adding a customer
+                            above.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 2: CUSTOMERS TAB END -->
+
+            <!-- TAB 3: FINANCE TAB START -->
+            <div id="contentFinance" class="hidden flex flex-col flex-1 overflow-y-auto pb-24">
+                <div class="p-4 space-y-4">
+                    <div
+                        class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-4 rounded-2xl shadow-md flex justify-between items-center">
+                        <div>
+                            <p class="text-[10px] uppercase font-semibold opacity-90">Total Ledger Balance</p>
+                            <h2 id="totalLedgerBalance" class="text-xl font-bold">₹0.00</h2>
+                        </div>
+                        <button onclick="addNewLedgerRow()"
+                            class="bg-white text-amber-700 px-3 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1 hover:bg-amber-50 transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Row</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-amber-600 text-sm"><i class="fa-solid fa-book"></i></span>
+                                <h3 class="text-xs font-bold text-slate-800 tracking-wider">EXCEL LEDGER BOOK</h3>
+                            </div>
+                            <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded">Editable
+                                Grid</span>
+                        </div>
+
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left text-xs border-collapse" id="excelLedgerTable">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                        <th class="p-2 border-r border-slate-200 w-10 text-center">#</th>
+                                        <th class="p-2 border-r border-slate-200 min-w-[100px]">Date</th>
+                                        <th class="p-2 border-r border-slate-200 min-w-[130px]">Particulars</th>
+                                        <th class="p-2 border-r border-slate-200 min-w-[90px]">Debit (₹)</th>
+                                        <th class="p-2 border-r border-slate-200 min-w-[90px]">Credit (₹)</th>
+                                        <th class="p-2 text-center w-12">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledgerTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Calculator Section -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+                            <span class="text-blue-600 text-sm"><i class="fa-solid fa-calculator"></i></span>
+                            <h3 class="text-xs font-bold text-slate-800 tracking-wider">FINANCIAL & METAL CALCULATOR</h3>
+                        </div>
+
+                        <div class="bg-slate-900 text-white p-3 rounded-xl text-right font-mono text-lg tracking-widest overflow-x-auto"
+                            id="calcDisplay">0</div>
+
+                        <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+                            <button onclick="calcClear()"
+                                class="bg-rose-100 text-rose-600 p-3 rounded-xl hover:bg-rose-200 transition">C</button>
+                            <button onclick="calcAppend('/')"
+                                class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">÷</button>
+                            <button onclick="calcAppend('*')"
+                                class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">×</button>
+                            <button onclick="calcBack()"
+                                class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition"><i
+                                    class="fa-solid fa-delete-left"></i></button>
+
+                            <button onclick="calcAppend('7')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">7</button>
+                            <button onclick="calcAppend('8')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">8</button>
+                            <button onclick="calcAppend('9')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">9</button>
+                            <button onclick="calcAppend('-')"
+                                class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">-</button>
+
+                            <button onclick="calcAppend('4')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">4</button>
+                            <button onclick="calcAppend('5')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">5</button>
+                            <button onclick="calcAppend('6')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">6</button>
+                            <button onclick="calcAppend('+')"
+                                class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">+</button>
+
+                            <button onclick="calcAppend('1')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">1</button>
+                            <button onclick="calcAppend('2')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">2</button>
+                            <button onclick="calcAppend('3')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">3</button>
+                            <button onclick="calcCompute()"
+                                class="row-span-2 bg-[#d4af37] text-white p-3 rounded-xl hover:bg-amber-600 transition flex items-center justify-center text-base">=</button>
+
+                            <button onclick="calcAppend('0')"
+                                class="col-span-2 bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">0</button>
+                            <button onclick="calcAppend('.')"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">.</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 3: FINANCE TAB END -->
+        </div>
+        <!-- ========================================== -->
+        <!-- OWNER DASHBOARD WRAPPER END                -->
+        <!-- ========================================== -->
+
+
+        <!-- ========================================== -->
+        <!-- SCREEN 6: CLIENT VIEW CATALOGUE (DEFAULT)  -->
+        <!-- ========================================== -->
+        <div id="viewCatalogueScreen"
+            class="cat-screen flex flex-col flex-1 bg-slate-50 overflow-y-auto pb-24 absolute inset-0 z-30">
+
+            <!-- Top Header with Store Banner (firstElementChild for wireExtraControls) -->
+            <header class="cat-live-header bg-[#d4af37] text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-30 flex-shrink-0">
+                <div class="cat-live-brand flex items-center space-x-2.5 overflow-hidden">
+                    <!-- Back Button: Hidden by default for Client View, visible only when Owner is logged in -->
+                    <button id="catalogueBackBtn" type="button" onclick="switchScreen('dashboardScreen')"
+                        class="hidden cat-touch-btn text-xl focus:outline-none mr-1 flex-shrink-0"
+                        aria-label="Back to Owner Dashboard"><i class="fa-solid fa-arrow-left"></i></button>
+                    <div class="flex items-center space-x-2.5 overflow-hidden">
+                        <div
+                            class="cat-brand-avatar w-9 h-9 bg-[#f3ead8] rounded-full flex items-center justify-center text-amber-700 font-bold overflow-hidden shadow flex-shrink-0 border border-[#dfd3b9]">
+                            <img id="catStoreLogo" src="https://placehold.co/80x80/d4af37/ffffff?text=Logo"
+                                alt="Store Logo" decoding="async" class="w-full h-full object-cover rounded-full transition-transform duration-300 hover:scale-105">
+                        </div>
+                        <div class="min-w-0">
+                            <span id="catStoreName" class="cat-live-store-name text-sm font-bold tracking-wide truncate block max-w-[150px] sm:max-w-[240px]">Your
+                                Store Name</span>
+                            <span class="cat-live-store-sub hidden sm:block">Certified Digital Catalogue</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Action Group (lastElementChild for wireExtraControls) -->
+                <div class="cat-live-actions flex items-center space-x-1.5 relative flex-shrink-0">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select cat-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="cat-home-pill bg-[#5c1d24] hover:bg-[#4a151b] px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home" aria-label="Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></a>
+                    <button type="button" id="catNavUpgradeBtn" data-sub-open="nav_upgrade" data-sub-nav-upgrade="1"
+                        class="cat-nav-upgrade-btn"
+                        title="Upgrade Plan" aria-label="Upgrade Subscription Plan">
+                        <i class="fa-solid fa-crown text-[10px]" aria-hidden="true"></i>
+                        <span data-sub-nav-label>Upgrade</span>
+                    </button>
+                    <button type="button" onclick="openCart()"
+                        class="cat-live-icon-btn inline-flex relative bg-white/20 p-2 rounded-full text-white text-xs hover:bg-white/30 transition"
+                        title="Cart" aria-label="Open Cart">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span id="cartBadge" class="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] rounded-full px-1 hidden">0</span>
+                    </button>
+                    <button type="button" onclick="toggleClientSearchBar()"
+                        class="cat-live-icon-btn inline-flex bg-white/20 p-2 rounded-full text-white text-xs hover:bg-white/30 transition"
+                        title="Search" aria-label="Search Products"><i class="fa-solid fa-search"></i></button>
+
+                    <button type="button" onclick="openShareModal()"
+                        class="cat-live-icon-btn hidden sm:inline-flex bg-white/20 p-2 rounded-full text-white text-xs hover:bg-white/30 transition"
+                        title="Share / Copy Link" aria-label="Share Store Link"><i class="fa-solid fa-share-nodes"></i></button>
+
+                    <!-- Enlarged Three Dot Menu Button -->
+                    <button type="button" onclick="toggleCatalogueOptionsMenu()"
+                        class="cat-live-icon-btn bg-white/25 w-10 h-10 rounded-full text-white text-lg flex items-center justify-center focus:outline-none hover:bg-white/35 transition shadow-sm"
+                        title="Menu" aria-label="Catalogue Options Menu"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+
+                    <!-- Catalogue Options Dropdown Menu (With Login, Sign Up, Store Profile, Share) -->
+                    <div id="catalogueOptionsMenu"
+                        class="cat-dropdown absolute right-0 top-12 w-52 bg-white rounded-2xl shadow-2xl border border-slate-200 hidden z-50 py-2 text-slate-800 text-xs">
+                        <a href="#" onclick="toggleCatalogueOptionsMenu(); openReadOnlyStoreProfile();"
+                            class="cat-dropdown-item flex items-center space-x-2.5 px-4 py-2.5 hover:bg-amber-50 font-medium">
+                            <i class="fa-solid fa-store text-amber-600 w-4"></i>
+                            <span>Store Profile</span>
+                        </a>
+                        <a href="#" onclick="toggleCatalogueOptionsMenu(); openShareModal();"
+                            class="cat-dropdown-item flex items-center space-x-2.5 px-4 py-2.5 hover:bg-amber-50 font-medium">
+                            <i class="fa-solid fa-copy text-emerald-600 w-4"></i>
+                            <span>Share / Copy Link</span>
+                        </a>
+                        <a href="#" onclick="toggleCatalogueOptionsMenu(); if(window.openSubscriptionModal){openSubscriptionModal('options_menu');}"
+                            class="cat-dropdown-item flex items-center justify-between px-4 py-2.5 hover:bg-amber-50 font-medium">
+                            <span class="flex items-center space-x-2.5">
+                                <i class="fa-solid fa-crown text-amber-600 w-4"></i>
+                                <span>Upgrade Plan</span>
+                            </span>
+                            <span class="text-[9px] bg-[#5c1d24] text-white px-2 py-0.5 rounded-full font-bold">1 GB</span>
+                        </a>
+
+                        <!-- Shown when NOT logged in -->
+                        <div id="guestAuthMenuLinks" class="border-t border-slate-100 mt-1 pt-1">
+                            <a href="#" onclick="toggleCatalogueOptionsMenu(); openAuthModal('login');"
+                                class="cat-dropdown-item flex items-center space-x-2.5 px-4 py-2.5 hover:bg-amber-50 font-semibold text-blue-600">
+                                <i class="fa-solid fa-right-to-bracket w-4"></i>
+                                <span>Owner Login</span>
+                            </a>
+                            <a href="#" onclick="toggleCatalogueOptionsMenu(); openAuthModal('signup');"
+                                class="cat-dropdown-item flex items-center space-x-2.5 px-4 py-2.5 hover:bg-amber-50 font-semibold text-emerald-600">
+                                <i class="fa-solid fa-user-plus w-4"></i>
+                                <span>Sign Up (Register Store)</span>
+                            </a>
+                        </div>
+
+                        <!-- Shown ONLY when Owner is logged in -->
+                        <div id="ownerAuthMenuLinks" class="hidden border-t border-slate-100 mt-1 pt-1">
+                            <a href="#" onclick="toggleCatalogueOptionsMenu(); switchScreen('dashboardScreen');"
+                                class="cat-dropdown-item flex items-center space-x-2.5 px-4 py-2.5 hover:bg-amber-50 font-semibold text-amber-700">
+                                <i class="fa-solid fa-gauge w-4"></i>
+                                <span>Owner Dashboard</span>
+                            </a>
+                            <a href="#" onclick="toggleCatalogueOptionsMenu(); openLogoutConfirmModal();"
+                                class="cat-dropdown-item flex items-center space-x-2.5 px-4 py-2.5 hover:bg-rose-50 font-semibold text-rose-600">
+                                <i class="fa-solid fa-right-from-bracket w-4"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Collapsible Search Bar -->
+            <div id="clientSearchBarContainer" class="cat-live-search hidden bg-white px-4 py-2.5 border-b border-slate-200 flex-shrink-0">
+                <div class="cat-container">
+                    <label for="clientProductSearchInput" class="sr-only">Search products by name or category</label>
+                    <input type="text" id="clientProductSearchInput" oninput="filterCatalogueProductsBySearch(this.value)"
+                        placeholder="Search products by name or category..."
+                        class="cat-search-input w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-amber-500">
+                </div>
+            </div>
+
+            <!-- Register Your Store Banner on Main Client Page -->
+            <div id="registerStoreMainBanner"
+                class="cat-promo-strip bg-gradient-to-r from-slate-900 via-slate-800 to-amber-900 text-white flex-shrink-0 shadow-sm">
+                <div class="cat-container cat-promo-inner">
+                    <div class="cat-promo-text flex items-center space-x-2">
+                        <i class="fa-solid fa-shop text-amber-400 text-sm"></i>
+                        <span class="text-[11px] font-medium">Want your own online catalogue?</span>
+                    </div>
+                    <button type="button" onclick="openAuthModal('signup')"
+                        class="cat-promo-cta bg-[#d4af37] hover:bg-amber-500 text-slate-950 font-bold text-[11px] px-3 py-1 rounded-full shadow transition flex-shrink-0">
+                        Register Your Store
+                    </button>
+                </div>
+            </div>
+
+            <!-- Non-Blocking Trial / Expiry / Storage Alert Strip -->
+            <div id="catSubAlertSlot" class="cat-sub-alert-slot flex-shrink-0" hidden></div>
+
+            <!-- Mobile & Desktop Visible Hero Slideshow -->
+            <section id="catalogueSlideshowWrapper" class="cat-hero-section pt-4 flex-shrink-0" aria-label="Featured Store Collection">
+                <div class="cat-container">
+                    <div id="catalogueSlideshow"
+                        class="cat-hero group relative w-full aspect-video sm:aspect-[21/9] max-h-64 rounded-2xl overflow-hidden shadow-md bg-slate-900">
+                        <div id="slideshowTrack" class="w-full h-full relative">
+                            <div class="slide-item absolute inset-0 transition-opacity duration-500 opacity-100">
+                                <img id="slideImg1"
+                                    src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&auto=format&fit=crop&q=75"
+                                    loading="eager" decoding="async"
+                                    class="w-full h-full object-cover opacity-85 transition-transform duration-300 group-hover:scale-[1.02]" alt="Slide 1">
+                                <div class="cat-hero-overlay absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-3.5 text-white">
+                                    <p id="slideTitle1" class="cat-hero-kicker text-xs font-bold uppercase tracking-wider text-amber-300">Exclusive Collection</p>
+                                    <h3 id="slideSub1" class="cat-hero-title text-sm font-bold leading-tight">Pure Gold &amp; Silver Jewellery</h3>
+                                </div>
+                            </div>
+                            <div class="slide-item absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none">
+                                <img id="slideImg2"
+                                    src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800&auto=format&fit=crop&q=75"
+                                    loading="lazy" decoding="async"
+                                    class="w-full h-full object-cover opacity-85 transition-transform duration-300 group-hover:scale-[1.02]" alt="Slide 2">
+                                <div class="cat-hero-overlay absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-3.5 text-white">
+                                    <p class="cat-hero-kicker text-xs font-bold uppercase tracking-wider text-amber-300">Live Store Catalogue</p>
+                                    <h3 class="cat-hero-title text-sm font-bold leading-tight">100% Certified &amp; Hallmarked Designs</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Slideshow Controls -->
+                        <button type="button" onclick="changeSlide(-1)" aria-label="Previous slide"
+                            class="cat-hero-arrow absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs hover:bg-black/60 z-10">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" onclick="changeSlide(1)" aria-label="Next slide"
+                            class="cat-hero-arrow absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs hover:bg-black/60 z-10">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories Bar (Dynamic & Fully Visible on Mobile & Desktop) -->
+            <section class="cat-toolbar-section bg-white py-3 mt-4 border-y border-slate-200 flex-shrink-0" aria-label="Product Categories">
+                <div class="cat-container">
+                    <div class="cat-toolbar-head flex items-center justify-between mb-2">
+                        <span class="cat-section-label text-[11px] font-bold text-slate-600 uppercase tracking-wider">Categories</span>
+                        <span id="catTotalBadge" class="cat-result-pill text-[10px] text-amber-700 font-semibold">All Items</span>
+                    </div>
+                    <div id="catalogueCategoriesBar"
+                        class="cat-chips-rail flex flex-wrap gap-2 max-h-28 overflow-y-auto pr-1">
+                        <!-- Populated dynamically via JS so all desktop categories are clearly visible on mobile too -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products List / No Products State -->
+            <main class="cat-main py-4 flex-1 flex flex-col">
+                <div class="cat-container">
+                    <div id="catalogueProductsArea" class="cat-grid w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div id="noProductsPlaceholder"
+                            class="cat-empty col-span-full flex flex-col items-center justify-center py-12 text-center space-y-3">
+                            <div
+                                class="cat-empty-icon w-16 h-16 bg-slate-200 text-slate-400 rounded-full flex items-center justify-center text-xl shadow-inner">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+                            <p class="cat-empty-title text-xs font-bold text-slate-500 uppercase tracking-wider">No products found.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Subscription & Upgrade Plans Section -->
+            <section id="catSubscriptionSection" class="cat-sub-section flex-shrink-0" aria-label="Subscription and Upgrade Plans">
+                <div class="cat-container">
+                    <div id="catSubscriptionMount"></div>
+                </div>
+            </section>
+
+            <!-- Professional Multi-Column Storefront Footer -->
+            <footer class="cat-site-footer" aria-label="Catalogue Footer">
+                <div class="cat-container cat-site-footer-main">
+                    <div>
+                        <div class="cat-footer-brand-row">
+                            <div class="cat-footer-emblem" aria-hidden="true">J</div>
+                            <div>
+                                <h2 class="cat-footer-brand-title">Universal Business Catalogue</h2>
+                                <p class="cat-footer-brand-sub">Verified Digital Storefront</p>
+                            </div>
+                        </div>
+                        <p class="cat-footer-about-text">
+                            Browse curated collections with transparent weights, purity details, and instant direct store enquiry via WhatsApp or phone.
+                        </p>
+                        <div class="cat-footer-badges">
+                            <span class="cat-footer-badge">Made in India</span>
+                            <span class="cat-footer-badge">Direct Store Contact</span>
+                            <span class="cat-footer-badge">BIS Info Ready</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="cat-footer-col-title">Quick Links</h3>
+                        <ul class="cat-footer-links">
+                            <li><button type="button" class="cat-footer-link-btn" onclick="if(window.scrollCatalogueToTop)scrollCatalogueToTop();">Browse Catalogue</button></li>
+                            <li><button type="button" class="cat-footer-link-btn" onclick="openReadOnlyStoreProfile();">Store Profile</button></li>
+                            <li><button type="button" class="cat-footer-link-btn" onclick="openShareModal();">Share Store Link</button></li>
+                            <li><a href="landing.html" class="cat-footer-link-btn">Home Portal</a></li>
+                            <li><button type="button" class="cat-footer-link-btn" data-sub-open="footer_link">Upgrade &amp; Subscription Plans</button></li>
+                            <li><button type="button" class="cat-footer-link-btn" onclick="openAuthModal('login');">Owner Login</button></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="cat-footer-col-title">Policies &amp; Legal</h3>
+                        <ul class="cat-footer-links">
+                            <li><button type="button" class="cat-footer-link-btn" data-policy="privacy">Privacy Policy</button></li>
+                            <li><button type="button" class="cat-footer-link-btn" data-policy="terms">Terms &amp; Conditions</button></li>
+                            <li><button type="button" class="cat-footer-link-btn" data-policy="refund">Return &amp; Refund Policy</button></li>
+                            <li><button type="button" class="cat-footer-link-btn" data-policy="shipping">Shipping &amp; Delivery</button></li>
+                            <li><button type="button" class="cat-footer-link-btn" data-policy="disclaimer">Pricing Disclaimer</button></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="cat-footer-col-title">Customer Support</h3>
+                        <div class="cat-footer-support-card">
+                            <p class="cat-footer-support-hours">Support Hours: 09:00 AM – 06:00 PM IST</p>
+                            <div class="cat-footer-support-actions">
+                                <button type="button" onclick="whatsappStoreNow();" class="cat-footer-cta cat-footer-cta--wa">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    <span>WhatsApp</span>
+                                </button>
+                                <button type="button" onclick="callStoreNow();" class="cat-footer-cta cat-footer-cta--top">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <span>Call Store</span>
+                                </button>
+                            </div>
+                            <button type="button" onclick="if(window.scrollCatalogueToTop)scrollCatalogueToTop();" class="cat-footer-link-btn">
+                                <i class="fa-solid fa-arrow-up"></i>
+                                <span>Back to Top</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cat-site-footer-bottom">
+                    <div class="cat-container cat-site-footer-bottom-inner">
+                        <span>&copy; 2026 Universal Business Catalogue. All rights reserved.</span>
+                        <div class="cat-footer-legal-inline">
+                            <button type="button" data-policy="about">About</button>
+                            <button type="button" data-policy="privacy">Privacy Policy</button>
+                            <button type="button" data-policy="terms">Terms &amp; Conditions</button>
+                            <button type="button" data-policy="refund">Refund Policy</button>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 6: VIEW CATALOGUE PAGE END          -->
+        <!-- ========================================== -->
+
+        <!-- Single Unified Owner Floating + Button & Popup Menu (only visible when logged in) -->
+        <div id="ownerReturnFooterBtn" class="hidden fixed bottom-5 right-5 z-[45] flex flex-col items-end gap-2.5">
+            <div id="ownerFabMenu"
+                class="owner-fab-menu hidden flex-col items-end gap-2"
+                role="menu"
+                aria-label="Quick Owner Actions">
+                <button type="button" data-fab-action="add-product" role="menuitem"
+                    class="owner-fab-item owner-fab-item--primary">
+                    <span class="owner-fab-item-label">Add Product</span>
+                    <span class="owner-fab-item-icon"><i class="fa-solid fa-plus"></i></span>
+                </button>
+                <button type="button" data-fab-action="dashboard" role="menuitem"
+                    class="owner-fab-item">
+                    <span class="owner-fab-item-label">Dashboard</span>
+                    <span class="owner-fab-item-icon"><i class="fa-solid fa-gauge"></i></span>
+                </button>
+            </div>
+            <button type="button" id="ownerFabToggleBtn"
+                title="Quick Actions"
+                aria-label="Open Quick Actions"
+                aria-expanded="false"
+                aria-controls="ownerFabMenu"
+                class="cat-owner-fab owner-float-glow w-12 h-12 rounded-full shadow-xl hover:scale-105 transition flex items-center justify-center">
+                <i class="fa-solid fa-plus text-lg owner-fab-plus-icon" aria-hidden="true"></i>
+            </button>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- SCREEN 2: ADD PRODUCT PAGE START           -->
+        <!-- ========================================== -->
+        <div id="addProductScreen"
+            class="hidden flex flex-col flex-1 bg-slate-100 overflow-y-auto pb-24 absolute inset-0 z-40">
+
+            <div
+                class="bg-[#d4af37] text-white px-3 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <button type="button" onclick="switchScreen('dashboardScreen')"
+                        class="text-xl focus:outline-none flex-shrink-0" aria-label="Back to Dashboard"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">Add New Product</h1>
+                </div>
+                <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="bg-[#5c1d24] hover:bg-[#4a151b] px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home" aria-label="Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></a>
+                    <button type="button" onclick="openOwnerClientCatalog()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="View Catalogue" aria-label="View Catalogue"><i class="fa-solid fa-bag-shopping"></i><span class="hidden md:inline">View Catalogue</span></button>
+                    <button type="button" onclick="openMyProfileFromMenu()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="Show Profile" aria-label="Show Profile"><i class="fa-solid fa-store"></i><span class="hidden md:inline">Show Profile</span></button>
+                    <div class="bg-white/20 px-2.5 py-1 rounded-full text-xs font-semibold flex items-center space-x-1">
+                        <span id="imgCountText">0/7</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-4 max-w-full">
+                <!-- Product Images Selection Box -->
+                <div class="space-y-1">
+                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Product Images *
+                        (MAX 7)</label>
+
+                    <input type="file" id="productImageInput" accept="image/*" multiple class="hidden"
+                        onchange="handleImageUpload(event)">
+
+                    <div onclick="document.getElementById('productImageInput').click()"
+                        class="border-2 border-dashed border-amber-300 bg-amber-50/30 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-amber-50 transition">
+                        <div class="text-3xl mb-2 text-amber-600 relative">
+                            <i class="fa-solid fa-camera"></i>
+                            <span class="absolute -top-1 -right-2 text-xs">✨</span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800">Tap to select images</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Up to 7 images · first is primary</p>
+                    </div>
+
+                    <div id="imagePreviewContainer" class="grid grid-cols-4 gap-2 pt-2 hidden"></div>
+                </div>
+
+                <!-- Basic Info Section -->
+                <div class="space-y-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xs font-bold text-amber-700 tracking-wider">BASIC INFO</h2>
+
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[11px] font-semibold text-slate-600 block">CATEGORY *</label>
+                            <button type="button" onclick="openQuickAddCategoryModal()"
+                                class="text-[11px] font-bold text-[#5c1d24] hover:underline flex items-center gap-1">
+                                <i class="fa-solid fa-plus-circle"></i><span>Add / Delete</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <select id="productCategorySelect"
+                                onchange="if(this.value==='__ADD_NEW__'){this.value='';openQuickAddCategoryModal();}"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:outline-none focus:border-amber-500 appearance-none">
+                                <option value="" disabled selected>Select category</option>
+                            </select>
+                            <div class="absolute right-3 top-3 text-slate-400 pointer-events-none text-xs"><i
+                                    class="fa-solid fa-chevron-down"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[11px] font-semibold text-slate-600 block">GROUP</label>
+                            <button type="button" onclick="openQuickAddGroupModal()"
+                                class="text-[11px] font-bold text-[#5c1d24] hover:underline flex items-center gap-1">
+                                <i class="fa-solid fa-plus-circle"></i><span>Add / Delete</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <select id="productGroupSelect"
+                                onchange="if(this.value==='__ADD_NEW__'){this.value='';openQuickAddGroupModal();}"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:outline-none focus:border-amber-500 appearance-none">
+                                <option value="">Select group (optional)</option>
+                            </select>
+                            <div class="absolute right-3 top-3 text-slate-400 pointer-events-none text-xs"><i
+                                    class="fa-solid fa-chevron-down"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-slate-600 block">PRODUCT NAME *</label>
+                        <input type="text" id="prodNameInput" placeholder="Enter Product Name"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <!-- Dynamic Product Type, Size, Units & Price Section -->
+                <div class="space-y-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xs font-bold text-amber-700 tracking-wider">PRODUCT TYPE & MEASUREMENTS</h2>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <label class="text-[10px] font-semibold text-slate-600 block">PRODUCT TYPE *</label>
+                                <button type="button" id="ownerAddTypeBtn" onclick="openAddProductTypeModal()"
+                                    class="text-[10px] font-bold text-[#5c1d24] hover:underline">+ Add / Delete Type</button>
+                            </div>
+                            <select id="prodMetalType" onchange="onProductTypeChange()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none">
+                                <option value="general" selected>General / Other</option>
+                                <option value="gold">Gold</option>
+                                <option value="silver">Silver</option>
+                            </select>
+                        </div>
+                        <div id="prodPurityWrap" class="space-y-1 hidden">
+                            <label class="text-[10px] font-semibold text-slate-600 block">CARAT / PURITY</label>
+                            <select id="prodPurity" onchange="autoCalculateProductPrice()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none">
+                                <option value="24K">24K</option>
+                                <option value="22K" selected>22K</option>
+                                <option value="18K">18K</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <label class="text-[10px] font-semibold text-slate-600 block">SIZE</label>
+                                <button type="button" id="ownerAddSizeBtn" onclick="openAddSizeModal()"
+                                    class="text-[10px] font-bold text-[#5c1d24] hover:underline">+ Add / Delete Size</button>
+                            </div>
+                            <select id="prodSize"
+                                onchange="if(this.value==='__ADD_NEW__'){this.value='';openAddSizeModal();}"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-700 focus:outline-none">
+                                <option value="">Select Size</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <label class="text-[10px] font-semibold text-slate-600 block">UNIT</label>
+                                <button type="button" id="ownerAddUnitBtn" onclick="openAddUnitModal()"
+                                    class="text-[10px] font-bold text-[#5c1d24] hover:underline">+ Add / Delete Unit</button>
+                            </div>
+                            <select id="prodUnitSelect"
+                                onchange="if(this.value==='__ADD_NEW__'){this.value='';openAddUnitModal();}"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-700 focus:outline-none">
+                                <option value="">Unit</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div id="prodWeightWrap" class="space-y-1 hidden">
+                            <label class="text-[10px] font-semibold text-slate-600 block">WEIGHT(G)</label>
+                            <input type="number" id="prodWeight" value="" oninput="autoCalculateProductPrice()"
+                                placeholder="0"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-700">
+                        </div>
+                        <div class="space-y-1 col-span-2" id="prodPriceWrap">
+                            <label id="prodPriceLabel" class="text-[10px] font-semibold text-slate-600 block">PRICE(₹) *</label>
+                            <input type="text" id="prodAutoPrice" value="" placeholder="Enter Price (e.g. ₹1500)"
+                                class="w-full bg-amber-50/50 border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold text-amber-800">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="saveAndUploadProduct()"
+                    class="w-full bg-[#d4af37] text-white font-bold py-3.5 px-6 rounded-2xl shadow-md hover:bg-amber-600 transition text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Upload Product</span>
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 2: ADD PRODUCT PAGE END             -->
+        <!-- ========================================== -->
+
+
+        <!-- ========================================== -->
+        <!-- SCREEN 7: STORE PROFILE PAGE (READ-ONLY)   -->
+        <!-- ========================================== -->
+        <div id="storeProfileScreen"
+            class="hidden flex flex-col flex-1 bg-slate-50 overflow-y-auto pb-24 absolute inset-0 z-40">
+
+            <!-- Header with Back, Translate, Navigation & Share -->
+            <div
+                class="bg-[#d4af37] text-white px-3 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <button type="button" onclick="goBackFromStoreProfile()" class="text-xl focus:outline-none flex-shrink-0" aria-label="Back"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">Store Profile</h1>
+                </div>
+                <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="bg-[#5c1d24] hover:bg-[#4a151b] px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home" aria-label="Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></a>
+                    <button type="button" onclick="switchScreen('viewCatalogueScreen')"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="View Catalogue" aria-label="View Catalogue"><i class="fa-solid fa-bag-shopping"></i><span class="hidden md:inline">View Catalogue</span></button>
+                    <button type="button" onclick="openShareModal()"
+                        class="bg-white/20 hover:bg-white/30 p-2 rounded-full text-white text-sm focus:outline-none transition"
+                        title="Share Store" aria-label="Share Store"><i class="fa-solid fa-share-nodes"></i></button>
+                </div>
+            </div>
+
+            <!-- Store Banner & Profile Avatar -->
+            <div class="relative bg-gradient-to-r from-[#231a16] via-[#3d2508] to-[#5c1d24] aspect-[21/9] sm:h-44 max-h-48 w-full flex items-center justify-center flex-shrink-0">
+                <div class="absolute inset-0 overflow-hidden">
+                    <img id="profileBannerImg"
+                        src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=75"
+                        loading="lazy" decoding="async" alt="Store Banner"
+                        class="w-full h-full object-cover opacity-65 transition-transform duration-300 hover:scale-[1.02]">
+                </div>
+                <div
+                    class="absolute -bottom-10 w-24 h-24 bg-[#fffdf8] rounded-full border-4 border-white shadow-xl overflow-hidden flex items-center justify-center">
+                    <img id="storeProfileAvatar" src="https://placehold.co/120x120/d4af37/ffffff?text=Logo"
+                        loading="lazy" decoding="async" alt="Store Avatar"
+                        class="w-full h-full object-cover rounded-full transition-transform duration-300 hover:scale-105">
+                </div>
+            </div>
+
+            <!-- Store Details Header -->
+            <div class="pt-12 px-4 pb-4 text-center space-y-1 border-b border-slate-200 bg-white">
+                <h2 id="profileStoreName" class="text-lg font-bold text-slate-900">Your Store Name</h2>
+                <p class="text-xs text-rose-600 font-medium flex items-center justify-center space-x-1">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="profileStoreAddress">Not Provided</span>
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-3 pt-3">
+                    <button onclick="callStoreNow()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>Call Now</span>
+                    </button>
+                    <button onclick="whatsappStoreNow()"
+                        class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contact Info Cards -->
+            <div class="p-4 space-y-3">
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 font-bold">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Store Owner</p>
+                        <p id="profileOwnerName" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 font-bold">
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Mobile</p>
+                        <p id="profileMobile" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 font-bold">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">WhatsApp</p>
+                        <p id="profileWhatsapp" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 font-bold">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Email</p>
+                        <p id="profileEmail" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <!-- Total Products Summary Card -->
+                <div
+                    class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Total Products</p>
+                        <h3 id="profileTotalProdCount" class="text-xl font-bold text-amber-700">0</h3>
+                    </div>
+                    <button onclick="switchScreen('viewCatalogueScreen')"
+                        class="bg-[#d4af37] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow hover:bg-amber-600 transition">
+                        View Catalogue
+                    </button>
+                </div>
+
+                <!-- Edit Profile Details Button (Shown when Owner opens My Profile) -->
+                <div id="ownerEditProfileBtnWrapper" class="hidden pt-2">
+                    <button onclick="switchScreen('editProfileScreen')"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition text-xs flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Edit Profile Details</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 7: STORE PROFILE PAGE END           -->
+        <!-- ========================================== -->
+
+
+        <!-- ========================================== -->
+        <!-- SCREEN 3: EDIT PROFILE PAGE START          -->
+        <!-- ========================================== -->
+        <div id="editProfileScreen"
+            class="hidden flex flex-col flex-1 bg-slate-50 overflow-y-auto pb-24 absolute inset-0 z-40">
+            <div
+                class="bg-[#d4af37] text-white px-3 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <button type="button" onclick="switchScreen('storeProfileScreen')" class="text-xl focus:outline-none flex-shrink-0" aria-label="Back to Store Profile"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">Edit Profile Details</h1>
+                </div>
+                <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="bg-[#5c1d24] hover:bg-[#4a151b] px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home" aria-label="Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></a>
+                    <button type="button" onclick="openOwnerClientCatalog()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="View Catalogue" aria-label="View Catalogue"><i class="fa-solid fa-bag-shopping"></i><span class="hidden md:inline">View Catalogue</span></button>
+                    <button type="button" onclick="openMyProfileFromMenu()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="Show Profile" aria-label="Show Profile"><i class="fa-solid fa-store"></i><span class="hidden md:inline">Show Profile</span></button>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-5">
+                <!-- Image Uploads for Store -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="flex flex-col items-center">
+                        <input type="file" id="logoInput" accept="image/*" class="hidden"
+                            onchange="previewProfileImage(event, 'storeLogoPreview')">
+                        <div onclick="document.getElementById('logoInput').click()"
+                            class="group w-24 aspect-square bg-[#faf6ee] border-2 border-dashed border-amber-300 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden shadow-sm relative">
+                            <img id="storeLogoPreview" src="https://placehold.co/120x120/d4af37/ffffff?text=Logo"
+                                loading="lazy" decoding="async" alt="Store Logo Preview"
+                                class="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105">
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-600 mt-1.5">Store Logo</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <input type="file" id="ownerInput" accept="image/*" class="hidden"
+                            onchange="previewProfileImage(event, 'ownerPhotoPreview')">
+                        <div onclick="document.getElementById('ownerInput').click()"
+                            class="group w-24 aspect-square bg-[#faf6ee] border-2 border-dashed border-amber-300 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden shadow-sm relative">
+                            <img id="ownerPhotoPreview" src="https://placehold.co/120x120/d4af37/ffffff?text=Owner"
+                                loading="lazy" decoding="async" alt="Owner Photo Preview"
+                                class="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105">
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-600 mt-1.5">Owner Photo</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <input type="file" id="storePhotoInput" accept="image/*" class="hidden"
+                            onchange="previewProfileImage(event, 'storePhotoPreview')">
+                        <div onclick="document.getElementById('storePhotoInput').click()"
+                            class="group w-24 aspect-square bg-[#faf6ee] border-2 border-dashed border-amber-300 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden shadow-sm relative">
+                            <img id="storePhotoPreview" src="https://placehold.co/120x120/d4af37/ffffff?text=Store"
+                                loading="lazy" decoding="async" alt="Store Banner Preview"
+                                class="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105">
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-600 mt-1.5">Store Banner</span>
+                    </div>
+                </div>
+
+                <!-- Form Fields -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Store Name *</label>
+                        <input type="text" id="inputStoreName" value="" placeholder="Enter your business/store name"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Store Owner Name *</label>
+                        <input type="text" id="inputOwnerName" value="" placeholder="Enter owner name"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Mobile / WhatsApp Number</label>
+                        <input type="text" id="inputMobile" value="" placeholder="Enter 10-digit mobile number"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Email ID</label>
+                        <input type="email" id="inputEmail" value="" placeholder="Enter business email"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Store Address</label>
+                        <input type="text" id="inputAddress" value="" placeholder="Enter city / full address"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                </div>
+
+                <button onclick="saveProfileChanges()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Update Profile</span>
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 3: EDIT PROFILE PAGE END            -->
+        <!-- ========================================== -->
+
+
+        <!-- ========================================== -->
+        <!-- SCREEN 4: MANAGE GROUPS & CATEGORIES START -->
+        <!-- ========================================== -->
+        <div id="categoriesScreen"
+            class="hidden flex flex-col flex-1 bg-slate-100 overflow-y-auto pb-24 absolute inset-0 z-40">
+            <div
+                class="bg-[#d4af37] text-white px-3 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <button type="button" onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none flex-shrink-0" aria-label="Back to Dashboard"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">Manage Groups & Categories</h1>
+                </div>
+                <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="bg-[#5c1d24] hover:bg-[#4a151b] px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home" aria-label="Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></a>
+                    <button type="button" onclick="openOwnerClientCatalog()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="View Catalogue" aria-label="View Catalogue"><i class="fa-solid fa-bag-shopping"></i><span class="hidden md:inline">View Catalogue</span></button>
+                    <button type="button" onclick="openMyProfileFromMenu()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="Show Profile" aria-label="Show Profile"><i class="fa-solid fa-store"></i><span class="hidden md:inline">Show Profile</span></button>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-4 flex-1">
+                <!-- Groups Section -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-amber-600"><i class="fa-solid fa-folder text-sm"></i></span>
+                            <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Groups</h2>
+                        </div>
+                        <span id="groupCountBadge"
+                            class="text-[10px] bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">0
+                            groups</span>
+                    </div>
+                    <div id="groupsListContainer" class="space-y-2"></div>
+                </div>
+
+                <!-- Categories Section -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-amber-600"><i class="fa-solid fa-folder-open text-sm"></i></span>
+                            <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Parent Categories</h2>
+                        </div>
+                        <span id="categoryCountBadge"
+                            class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">0
+                            categories</span>
+                    </div>
+                    <div id="categoriesListContainer" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 flex space-x-3 z-20">
+                <button onclick="openNewGroupModal()"
+                    class="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-folder-plus"></i><span>+ Group</span>
+                </button>
+                <button onclick="openNewCategoryModal()"
+                    class="flex-1 bg-blue-600 text-white font-bold py-3 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-folder-open"></i><span>+ Category</span>
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 4: MANAGE GROUPS & CATEGORIES END   -->
+        <!-- ========================================== -->
+
+
+        <!-- ========================================== -->
+        <!-- SCREEN 5: UPDATE METAL RATES START         -->
+        <!-- ========================================== -->
+        <div id="metalRatesScreen"
+            class="hidden flex flex-col flex-1 bg-slate-100 overflow-y-auto pb-24 absolute inset-0 z-40">
+            <div
+                class="bg-[#d4af37] text-white px-3 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <button type="button" onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none flex-shrink-0" aria-label="Back to Dashboard"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">Update Metal Rates</h1>
+                </div>
+                <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="bg-[#5c1d24] hover:bg-[#4a151b] px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home" aria-label="Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></a>
+                    <button type="button" onclick="openOwnerClientCatalog()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="View Catalogue" aria-label="View Catalogue"><i class="fa-solid fa-bag-shopping"></i><span class="hidden md:inline">View Catalogue</span></button>
+                    <button type="button" onclick="openMyProfileFromMenu()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="Show Profile" aria-label="Show Profile"><i class="fa-solid fa-store"></i><span class="hidden md:inline">Show Profile</span></button>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-4">
+                <div
+                    class="bg-amber-50 border border-amber-300 text-amber-900 p-3.5 rounded-2xl text-xs flex items-start space-x-2.5">
+                    <span class="text-amber-600 text-sm mt-0.5"><i class="fa-solid fa-circle-exclamation"></i></span>
+                    <p class="leading-relaxed">These rates are specific to your shop and will be used to calculate
+                        product prices in real-time.</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <h2 class="text-xs font-bold text-amber-700 tracking-wider">BASE RATES</h2>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-slate-600 block">GOLD 24K (per 10g)</label>
+                        <input type="number" id="baseGoldRateInput" value="" placeholder="Enter Gold Rate (e.g. 75000)"
+                            oninput="recalculateMetalRates()"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-slate-600 block">SILVER (per kg)</label>
+                        <input type="number" id="baseSilverRateInput" value=""
+                            placeholder="Enter Silver Rate (e.g. 90000)" oninput="recalculateMetalRates()"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800">
+                    </div>
+                </div>
+
+                <button onclick="saveMetalRates()"
+                    class="w-full bg-[#d4af37] hover:bg-amber-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Save & Recalculate Rates</span>
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 5: UPDATE METAL RATES END           -->
+        <!-- ========================================== -->
+
+
+        <!-- ========================================== -->
+        <!-- SCREEN 8: SETTINGS PAGE START              -->
+        <!-- ========================================== -->
+        <div id="settingsScreen"
+            class="hidden flex flex-col flex-1 bg-slate-100 overflow-y-auto pb-24 absolute inset-0 z-40">
+            <div
+                class="bg-[#d4af37] text-white px-3 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <button type="button" onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none flex-shrink-0" aria-label="Back to Dashboard"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">Settings</h1>
+                </div>
+                <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+                    <select onchange="changeAppLanguage(this.value)" aria-label="Translate"
+                        class="app-lang-select bg-white/20 text-white text-[11px] font-bold rounded-full px-2 py-1 focus:outline-none border border-white/30">
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="en" class="text-slate-900">EN</option>
+                        <option value="bn" class="text-slate-900">বাংলা</option>
+                        <option value="ta" class="text-slate-900">தமிழ்</option>
+                    </select>
+                    <a href="landing.html"
+                        class="bg-[#5c1d24] hover:bg-[#4a151b] px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition"
+                        title="Home" aria-label="Home"><i class="fa-solid fa-house"></i><span class="hidden sm:inline">Home</span></a>
+                    <button type="button" onclick="openOwnerClientCatalog()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="View Catalogue" aria-label="View Catalogue"><i class="fa-solid fa-bag-shopping"></i><span class="hidden md:inline">View Catalogue</span></button>
+                    <button type="button" onclick="openMyProfileFromMenu()"
+                        class="bg-white/25 hover:bg-white/35 px-2.5 sm:px-3 py-1.5 rounded-full text-white text-xs font-bold flex items-center space-x-1 shadow-sm border border-white/30 transition"
+                        title="Show Profile" aria-label="Show Profile"><i class="fa-solid fa-store"></i><span class="hidden md:inline">Show Profile</span></button>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+                <div onclick="openMyProfileFromMenu()"
+                    class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between cursor-pointer hover:bg-amber-50/40">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-user-pen text-amber-600"></i>
+                        <span class="text-xs font-bold text-slate-700">Edit Store & Owner Profile</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </div>
+
+                <div onclick="switchScreen('metalRatesScreen')"
+                    class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between cursor-pointer hover:bg-amber-50/40">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-coins text-amber-600"></i>
+                        <span class="text-xs font-bold text-slate-700">Update Live Gold/Silver Rates</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </div>
+
+                <div onclick="openShareModal()"
+                    class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between cursor-pointer hover:bg-amber-50/40">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-link text-emerald-600"></i>
+                        <span class="text-xs font-bold text-slate-700">Copy & Share Store Catalogue Link</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </div>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 8: SETTINGS PAGE END                -->
+        <!-- ========================================== -->
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ALL MODALS (GROUP, CATEGORY, AUTH, SHARE, LOGOUT) -->
+    <!-- ========================================== -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+
+        <!-- New Group Modal -->
+        <div id="groupModal" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 hidden">
+            <h3 class="text-base font-bold text-slate-800">New Group</h3>
+            <input type="text" id="newGroupNameInput" placeholder="Enter group name"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeModals()"
+                    class="flex-1 bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button>
+                <button onclick="saveNewGroup()"
+                    class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold">Add Group</button>
+            </div>
+        </div>
+
+        <!-- New Category Modal -->
+        <div id="categoryModal" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 hidden">
+            <h3 class="text-base font-bold text-slate-800">New Category</h3>
+            <input type="text" id="newCategoryNameInput" placeholder="Enter category name"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeModals()"
+                    class="flex-1 bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button>
+                <button onclick="saveNewCategory()"
+                    class="flex-1 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-bold">Add Category</button>
+            </div>
+        </div>
+<!-- Multi-Store Login / Sign Up Modal (Updated for Email OTP) -->
+        <div id="authModal" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4 hidden">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="authModalTitle" class="text-base font-bold text-slate-800">Owner Login</h3>
+                <button onclick="closeModals()" class="text-slate-400 hover:text-slate-600 text-lg"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Tabs for Login & Sign Up -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button id="authTabLogin" onclick="switchAuthTab('login')"
+                    class="py-2 rounded-lg bg-white text-slate-900 shadow-sm transition">Login</button>
+                <button id="authTabSignup" onclick="switchAuthTab('signup')"
+                    class="py-2 rounded-lg text-slate-500 transition">Register Store</button>
+            </div>
+
+            <!-- Sign Up Only Fields -->
+            <div id="signupExtraFields" class="space-y-3 hidden">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600 block mb-1">Store / Business Name *</label>
+                    <input type="text" id="authStoreNameInput" placeholder="e.g. Royal Jewellers"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600 block mb-1">Owner Name *</label>
+                    <input type="text" id="authOwnerNameInput" placeholder="Enter your full name"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600 block mb-1">Mobile / WhatsApp Number *</label>
+                    <input type="text" id="authMobileInput" placeholder="10-digit mobile number"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+                </div>
+            </div>
+
+            <!-- Step 1: Email Input Box -->
+            <div id="emailStep" class="space-y-3">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600 block mb-1">Email Address *</label>
+                    <input type="email" id="authUsernameInput" placeholder="Enter your email address"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+                </div>
+                <button type="button" onclick="sendOtpCode()"
+                    class="w-full bg-[#d4af37] hover:bg-amber-600 text-white font-bold py-3 rounded-xl shadow text-xs transition">
+                    Send OTP
+                </button>
+                <div class="pt-2 border-t border-slate-200 space-y-2">
+                    <label class="text-[11px] font-bold text-slate-600 block">Or Login with 6-Digit PIN</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="authPinInput" placeholder="6-digit PIN" maxlength="6" inputmode="numeric"
+                            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs tracking-widest">
+                        <button type="button" onclick="loginWithTempPin()"
+                            class="bg-[#5c1d24] text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">
+                            PIN Login
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: OTP Verification Box (Initially Hidden) -->
+            <div id="otpStep" class="space-y-3 hidden">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600 block mb-1">Enter 6-Digit OTP *</label>
+                    <input type="text" id="authOtpInput" placeholder="Enter 6-digit code" maxlength="6"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-center font-bold tracking-widest text-base">
+                </div>
+                <button id="authSubmitBtn" type="button" onclick="verifyOtpAndRegister()"
+                    class="w-full bg-[#d4af37] hover:bg-amber-600 text-white font-bold py-3 rounded-xl shadow text-xs transition">
+                    Verify & Login
+                </button>
+                <div class="flex justify-between items-center text-xs pt-1">
+                    <button type="button" onclick="sendOtpCode()" class="text-amber-700 font-bold hover:underline">Resend OTP</button>
+                    <button type="button" onclick="backToEmailStep()" class="text-slate-500 hover:underline">Change Email</button>
+                </div>
+            </div>
+        </div>
+
+<!--sign up with otp ke liye --->
+
+
+
+
+        
+
+        <!-- Share & Copy Link Modal -->
+        <div id="shareModal" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 hidden">
+            <div class="flex justify-between items-center">
+                <h3 class="text-base font-bold text-slate-800">Share Store Catalogue</h3>
+                <button onclick="closeModals()" class="text-slate-400 hover:text-slate-600"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-500">Share your store link with customers so they can view your live catalogue:</p>
+            <div class="flex items-center space-x-2 bg-slate-100 p-2 rounded-xl border border-slate-200">
+                <input type="text" id="shareCatalogueUrlInput" readonly
+                    class="w-full bg-transparent text-[11px] text-slate-700 font-medium focus:outline-none truncate">
+                <button onclick="copyStoreCatalogueLink()"
+                    class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex-shrink-0 flex items-center space-x-1">
+                    <i class="fa-solid fa-copy"></i>
+                    <span>Copy Link</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="shareOnWhatsApp()"
+                    class="bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>WhatsApp</span>
+                </button>
+                <button onclick="closeModals()"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-xs font-bold">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <!-- Logout Confirmation Modal -->
+        <div id="logoutConfirmModal" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 hidden text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">Confirm Logout</h3>
+            <p class="text-xs text-slate-500">Are you sure you want to logout? You will be returned to the Client View Catalogue.</p>
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeModals()"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 py-2.5 rounded-xl text-xs font-bold text-slate-700">Cancel</button>
+                <button onclick="confirmFullLogout()"
+                    class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold">Yes, Logout</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Razorpay Checkout CDN (non-blocking defer) -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    <!-- QR Code library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+    <script src="catalogue-ui/footer-modals.js?v=20261204"></script>
+    <script src="catalogue-ui/search-autocomplete.js?v=20261204"></script>
+    <script src="catalogue-ui/subscription.js?v=20261204-rzp2"></script>
+    <script src="catalogue-ui/owner-fab.js?v=20261204"></script>
+    <script src="catalogue-ui/media-polish.js?v=20261204"></script>
+
+</body>
+
+</html>

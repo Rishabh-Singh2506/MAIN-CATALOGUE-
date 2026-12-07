@@ -1,0 +1,99 @@
+/* ==========================================================================
+   JEWEL CATALOGUE — DESIGN SYSTEM TOKENS
+   Vintage Heritage Editorial Palette + WCAG AA+ Contrast Scale
+   ========================================================================== */
+
+:root {
+  /* --- Brand & Heritage Palette --- */
+  --cat-gold: #b89342;
+  --cat-gold-hover: #9f7c30;
+  --cat-gold-deep: #7a5b18;         /* >= 5.2:1 contrast with white text */
+  --cat-gold-soft: #f6eedb;
+  --cat-gold-tint: rgba(184, 147, 66, 0.14);
+
+  --cat-maroon: #5c1d24;            /* >= 10.8:1 contrast with white text */
+  --cat-maroon-hover: #47141a;
+  --cat-maroon-soft: #f7ecee;
+
+  /* --- Surfaces --- */
+  --cat-bg-outer: #f4ede0;
+  --cat-bg-page: #faf6ee;
+  --cat-surface: #fffdf8;
+  --cat-surface-elevated: #ffffff;
+  --cat-surface-muted: #f3ead8;
+  --cat-surface-glass: rgba(255, 253, 248, 0.92);
+
+  /* --- Ink / Typography Colors (All >= 4.5:1 on light surfaces) --- */
+  --cat-ink: #231a16;               /* Primary text (~14.5:1 on #fffdf8) */
+  --cat-ink-secondary: #53443a;     /* Body / metadata (~8.3:1 on #fffdf8) */
+  --cat-ink-muted: #6b5b4f;         /* Captions / labels (~5.9:1 on #fffdf8) */
+  --cat-ink-inverse: #fffdf8;
+
+  /* --- Semantic Status Colors --- */
+  --cat-success: #166534;
+  --cat-success-bg: #dcfce7;
+  --cat-whatsapp: #15803d;
+  --cat-whatsapp-hover: #166534;
+  --cat-danger: #be123c;
+  --cat-danger-bg: #ffe4e6;
+
+  /* --- Borders & Dividers --- */
+  --cat-border: #dfd3b9;
+  --cat-border-strong: #c8b691;
+  --cat-border-subtle: rgba(223, 211, 185, 0.65);
+
+  /* --- Typography --- */
+  --cat-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --cat-font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+  --cat-text-xs: 0.75rem;           /* 12px */
+  --cat-text-sm: 0.875rem;          /* 14px */
+  --cat-text-base: 1rem;            /* 16px */
+  --cat-text-lg: 1.125rem;          /* 18px */
+  --cat-text-xl: 1.25rem;           /* 20px */
+  --cat-text-2xl: 1.5rem;           /* 24px */
+
+  /* --- Spacing Scale (4px base) --- */
+  --cat-space-1: 0.25rem;
+  --cat-space-2: 0.5rem;
+  --cat-space-3: 0.75rem;
+  --cat-space-4: 1rem;
+  --cat-space-5: 1.25rem;
+  --cat-space-6: 1.5rem;
+  --cat-space-8: 2rem;
+
+  /* --- Radii --- */
+  --cat-radius-sm: 0.5rem;          /* 8px */
+  --cat-radius-md: 0.75rem;         /* 12px */
+  --cat-radius-lg: 1rem;            /* 16px */
+  --cat-radius-xl: 1.375rem;        /* 22px */
+  --cat-radius-full: 9999px;
+
+  /* --- Elevation / Shadows --- */
+  --cat-shadow-xs: 0 1px 2px rgba(35, 26, 22, 0.05);
+  --cat-shadow-sm: 0 2px 8px rgba(35, 26, 22, 0.06), 0 1px 2px rgba(35, 26, 22, 0.04);
+  --cat-shadow-md: 0 10px 24px -6px rgba(35, 26, 22, 0.1), 0 4px 10px -4px rgba(35, 26, 22, 0.06);
+  --cat-shadow-lg: 0 20px 44px -10px rgba(35, 26, 22, 0.22);
+
+  /* --- Layout & Touch Targets --- */
+  --cat-max-width: 1240px;
+  --cat-touch-min: 44px;
+  --cat-header-height: 64px;
+
+  /* --- Motion --- */
+  --cat-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cat-duration-fast: 160ms;
+  --cat-duration-base: 240ms;
+  --cat-duration-slow: 420ms;
+
+  /* --- Focus Ring --- */
+  --cat-focus-ring: 0 0 0 3px rgba(184, 147, 66, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cat-duration-fast: 1ms;
+    --cat-duration-base: 1ms;
+    --cat-duration-slow: 1ms;
+  }
+}

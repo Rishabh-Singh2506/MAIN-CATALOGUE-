@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription &amp; Upgrade Plans — Jewel Catalogue</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./design-tokens.css" />
+  <link rel="stylesheet" href="./catalogue.css" />
+  <link rel="stylesheet" href="./subscription.css" />
+</head>
+<body class="cat-body">
+  <div id="catSubAlertSlot" class="cat-sub-alert-slot" hidden></div>
+  <main class="cat-container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <section id="catSubscriptionSection" class="cat-sub-section" style="border-top: 0; background: transparent; padding: 0;">
+      <div id="catSubscriptionMount"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <script src="./subscription.js?v=20261204-rzp2"></script>
+</body>
+</html>
