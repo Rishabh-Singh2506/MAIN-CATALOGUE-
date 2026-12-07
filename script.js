@@ -2342,7 +2342,7 @@ function renderCatalogueProducts(cat = null, qs = '') {
         </div>
         ${v.price ? `<p class="text-sm font-extrabold text-amber-700">${q(p.price)}</p>` : ''}
         ${(v.weight && (p.weight || p.size)) ? `<p class="text-[11px] text-slate-500">${p.weight ? q(p.weight) + 'g' : ''}${p.purity ? ' • ' + q(p.purity) : ''}${p.size ? (p.weight ? ' • ' : '') + q(p.size) : ''}</p>` : ''}
-        <div class="flex items-center gap-1 mt-auto pt-1">
+        <div class="flex flex-wrap items-center gap-1 mt-auto pt-1">
           <button onclick="cardStepQty(${p.id}, -1)" class="w-7 h-7 border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-bold flex-shrink-0" title="Decrease Qty">−</button>
           <button onclick="cardStepQty(${p.id}, 1)" class="flex-1 border border-slate-300 hover:bg-slate-100 rounded-lg py-1.5 text-[11px] font-bold flex items-center justify-center space-x-1">
             <i class="fa-solid fa-cart-plus"></i><span>${inCartQty > 0 ? 'Add (' + inCartQty + ')' : 'Add'}</span>
