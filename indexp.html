@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Business Catalogue</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23b89342'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%233d2508'>J</text></svg>">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS File Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="flex justify-center items-start min-h-screen bg-slate-200 py-0 md:py-6">
+
+    <!-- Mobile Frame Container -->
+    <div
+        class="w-full max-w-md bg-slate-50 min-h-screen md:min-h-[850px] md:h-[850px] md:rounded-3xl shadow-2xl flex flex-col relative border border-slate-300 overflow-hidden">
+
+        <!-- ========================================== -->
+        <!-- HAMBURGER SIDEBAR OVERLAY START            -->
+        <!-- ========================================== -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-50 hidden transition-opacity"
+            onclick="toggleHamburgerMenu()"></div>
+
+        <div id="hamburgerSidebar"
+            class="fixed top-0 left-0 bottom-0 w-72 bg-white z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col shadow-2xl">
+
+            <!-- Sidebar Header with Dynamic User Info -->
+            <div class="bg-[#d4af37] text-white p-4 flex flex-col space-y-1 shadow-md">
+                <div class="flex justify-between items-center">
+                    <span id="sidebarMobileDisplay" class="text-base font-bold">Add Mobile No.</span>
+                    <button onclick="toggleHamburgerMenu()" class="text-white text-lg focus:outline-none"><i
+                            class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p id="sidebarEmailDisplay" class="text-xs opacity-90 truncate">Add Email in Profile</p>
+                <div class="pt-2">
+                    <button
+                        class="bg-white text-amber-800 font-bold text-xs px-3 py-1.5 rounded-full shadow-sm flex items-center space-x-1.5 w-max hover:bg-amber-50 transition">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>Buy Licence</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar Scrollable Menu Links -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs text-slate-700">
+                <a href="#" onclick="switchScreen('editProfileScreen'); toggleHamburgerMenu();"
+                    class="flex items-center space-x-3 font-semibold text-slate-800 hover:text-amber-600 transition">
+                    <span class="text-blue-500 text-sm"><i class="fa-solid fa-user"></i></span>
+                    <span>My Profile</span>
+                </a>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold text-slate-400 tracking-wider">QUICK ACTIONS</p>
+                    <a href="#" onclick="menuAction('Quick Bulk Upload')"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-amber-500 text-sm"><i class="fa-solid fa-bolt"></i></span>
+                        <span>Quick Bulk Upload</span>
+                    </a>
+                    <a href="#" onclick="switchScreen('addProductScreen'); toggleHamburgerMenu();"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-slate-600 text-sm"><i class="fa-solid fa-folder-plus"></i></span>
+                        <span>Add Product</span>
+                    </a>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold text-slate-400 tracking-wider">CONFIGURATION</p>
+                    <a href="#" onclick="switchScreen('categoriesScreen'); toggleHamburgerMenu();"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-amber-500 text-sm"><i class="fa-solid fa-folder-open"></i></span>
+                        <span>Manage Categories</span>
+                    </a>
+                    <a href="#" onclick="switchScreen('metalRatesScreen'); toggleHamburgerMenu();"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-amber-600 text-sm"><i class="fa-solid fa-sack-dollar"></i></span>
+                        <span>Metal Rates</span>
+                    </a>
+                    <a href="#" onclick="menuAction('Subscription')"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-amber-400 text-sm"><i class="fa-solid fa-star"></i></span>
+                        <span>Subscription</span>
+                    </a>
+                    <a href="#" onclick="menuAction('Reset Password')"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-slate-500 text-sm"><i class="fa-solid fa-lock"></i></span>
+                        <span>Reset Password</span>
+                    </a>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold text-slate-400 tracking-wider">DISPLAY & PREVIEW</p>
+                    <a href="#" onclick="switchScreen('viewCatalogueScreen'); toggleHamburgerMenu();"
+                        class="flex items-center justify-between font-medium hover:text-amber-600 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-emerald-500 text-sm"><i class="fa-solid fa-bag-shopping"></i></span>
+                            <span>View Catalogue</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </a>
+                    <a href="#" onclick="switchScreen('storeProfileScreen'); toggleHamburgerMenu();"
+                        class="flex items-center justify-between font-medium hover:text-amber-600 transition">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-blue-500 text-sm"><i class="fa-solid fa-store"></i></span>
+                            <span>Store Profile</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </a>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="space-y-2 pb-6">
+                    <a href="#" onclick="menuAction('Privacy Policy')"
+                        class="flex items-center space-x-3 font-medium hover:text-amber-600 transition">
+                        <span class="text-amber-600 text-sm"><i class="fa-solid fa-file-contract"></i></span>
+                        <span>Privacy Policy</span>
+                    </a>
+                    <a href="#" onclick="menuAction('Logout')"
+                        class="flex items-center space-x-3 font-semibold text-rose-600 hover:text-rose-700 transition pt-2">
+                        <span class="text-sm"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- HAMBURGER SIDEBAR OVERLAY END              -->
+        <!-- ========================================== -->
+
+        <!-- Top Header Common -->
+        <div class="bg-[#d4af37] text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0 z-10">
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleHamburgerMenu()"
+                    class="text-xl focus:outline-none hover:opacity-80 transition"><i
+                        class="fa-solid fa-bars"></i></button>
+                <h1 id="headerStoreName" class="text-lg font-bold tracking-wide truncate max-w-[200px]">Your Store Name
+                </h1>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="switchScreen('storeProfileScreen')"
+                    class="bg-amber-600/40 p-2 rounded-full text-white text-sm focus:outline-none"
+                    title="Store Profile"><i class="fa-solid fa-store"></i></button>
+                <button onclick="alertBox('Link Copied to Clipboard!')"
+                    class="bg-amber-600/40 p-2 rounded-full text-white text-sm focus:outline-none"
+                    title="Share Store"><i class="fa-solid fa-share-nodes"></i></button>
+            </div>
+        </div>
+
+        <!-- Main Tab Navigation Bar -->
+        <div
+            class="bg-white flex items-center border-b border-slate-200 shadow-sm sticky top-0 z-10 flex-shrink-0 overflow-x-auto no-scrollbar whitespace-nowrap px-2 space-x-4">
+            <button onclick="switchTab('catalogue')" id="tabCatalogue"
+                class="inline-flex items-center space-x-1 py-3 border-b-2 border-amber-600 text-amber-700 font-bold text-sm px-4 transition flex-shrink-0">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span>Catalogue</span>
+            </button>
+            <button onclick="switchTab('customers')" id="tabCustomers"
+                class="inline-flex items-center space-x-1 py-3 text-slate-500 font-medium text-sm px-4 hover:text-slate-700 transition flex-shrink-0">
+                <i class="fa-solid fa-users"></i>
+                <span>Customers</span>
+            </button>
+            <button onclick="switchTab('finance')" id="tabFinance"
+                class="inline-flex items-center space-x-1 py-3 text-slate-500 font-medium text-sm px-4 hover:text-slate-700 transition flex-shrink-0">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <span>Finance</span>
+            </button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: CATALOGUE DASHBOARD START           -->
+        <!-- ========================================== -->
+        <div id="contentCatalogue" class="flex flex-col flex-1 overflow-y-auto pb-20">
+            <div class="p-4 space-y-4">
+                <!-- Gold and Silver Rate Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div onclick="switchScreen('metalRatesScreen')"
+                        class="bg-white border-2 border-amber-300 rounded-2xl p-3 flex items-center space-x-3 shadow-sm cursor-pointer hover:bg-amber-50/50 transition">
+                        <div class="text-2xl text-amber-500"><i class="fa-solid fa-medal"></i></div>
+                        <div>
+                            <p class="text-[10px] font-bold text-amber-700 tracking-wider">GOLD 24K</p>
+                            <p id="dashGoldRate" class="text-sm font-bold text-slate-800">₹0<span
+                                    class="text-[10px] text-slate-500">/10g</span></p>
+                        </div>
+                    </div>
+                    <div onclick="switchScreen('metalRatesScreen')"
+                        class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center space-x-3 shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div class="text-xl text-slate-400"><i class="fa-solid fa-ring"></i></div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500 tracking-wider">SILVER</p>
+                            <p id="dashSilverRate" class="text-sm font-bold text-slate-800">₹0<span
+                                    class="text-[10px] text-slate-500">/kg</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Tiles Grid -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div onclick="switchScreen('addProductScreen')"
+                        class="bg-white border-2 border-amber-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-amber-50/50 transition relative group">
+                        <div class="absolute top-2 right-2 text-amber-500 animate-bounce"><i
+                                class="fa-solid fa-hand-pointer"></i></div>
+                        <div
+                            class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 mb-2 text-lg">
+                            <i class="fa-solid fa-folder-plus"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Add Product</span>
+                    </div>
+
+                    <div onclick="alertBox('Bulk Upload Coming Soon!')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-2 text-lg">
+                            <i class="fa-solid fa-clone"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Bulk Upload</span>
+                    </div>
+
+                    <div onclick="switchScreen('viewCatalogueScreen')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition relative">
+                        <span id="dashProdCountBadge"
+                            class="absolute top-2 left-2 bg-amber-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                        <div
+                            class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-2 text-lg">
+                            <i class="fa-solid fa-binoculars"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">View Products</span>
+                    </div>
+
+                    <div onclick="alertBox('Store QR Code')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-600 mb-2 text-lg">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Store QR</span>
+                    </div>
+
+                    <div onclick="alertBox('Daily Post Maker')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-2 text-lg">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Daily Post</span>
+                    </div>
+
+                    <div onclick="switchTab('finance')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-2 text-lg">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Jewel Estimate</span>
+                    </div>
+
+                    <div onclick="switchScreen('categoriesScreen')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-2 text-lg">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Manage Categories</span>
+                    </div>
+
+                    <div onclick="switchScreen('viewCatalogueScreen')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-2 text-lg">
+                            <i class="fa-solid fa-photo-film"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Gallery</span>
+                    </div>
+
+                    <div onclick="switchScreen('metalRatesScreen')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-2 text-lg">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Metal Rates</span>
+                    </div>
+                </div>
+
+                <!-- View Catalogue Button -->
+                <button onclick="switchScreen('viewCatalogueScreen')"
+                    class="w-full bg-gradient-to-r from-lime-400 to-emerald-400 text-slate-900 font-bold py-3.5 px-6 rounded-full shadow-lg flex items-center justify-center space-x-3 hover:opacity-95 transition">
+                    <span class="bg-white/70 p-1.5 rounded-full text-slate-900 text-sm"><i
+                            class="fa-solid fa-bag-shopping"></i></span>
+                    <span class="text-base">View Catalogue</span>
+                    <span
+                        class="bg-white text-emerald-600 px-3 py-1 rounded-full text-xs font-bold flex items-center space-x-1 shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>Share</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- TAB 1: CATALOGUE DASHBOARD END             -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- TAB 2: CUSTOMERS TAB START                 -->
+        <!-- ========================================== -->
+        <div id="contentCustomers" class="hidden flex flex-col flex-1 overflow-y-auto pb-20">
+            <div class="p-4 space-y-4">
+                <div class="grid grid-cols-3 gap-3">
+                    <div onclick="alertBox('Opening All Customers...')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition relative">
+                        <span
+                            class="absolute top-2 left-2 bg-emerald-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                        <div
+                            class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 mb-2 text-lg">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">All Customers</span>
+                    </div>
+
+                    <div onclick="alertBox('Opening Add Customer Form...')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-2 text-lg">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Add Customer</span>
+                    </div>
+
+                    <div onclick="alertBox('Opening WhatsApp Message Center...')"
+                        class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:bg-slate-50 transition">
+                        <div
+                            class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-2 text-lg">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 leading-tight">Send Message</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="text-xs font-bold text-amber-700 uppercase tracking-wider">Recent Customer Activity</h3>
+                    <p class="text-xs text-slate-500">No recent customer interactions found. Start by adding a customer
+                        above.</p>
+                </div>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- TAB 2: CUSTOMERS TAB END                   -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- TAB 3: FINANCE TAB (EXCEL LEDGER & CALC)   -->
+        <!-- ========================================== -->
+        <div id="contentFinance" class="hidden flex flex-col flex-1 overflow-y-auto pb-20">
+            <div class="p-4 space-y-4">
+
+                <!-- Finance Header Summary Card -->
+                <div
+                    class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-4 rounded-2xl shadow-md flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] uppercase font-semibold opacity-90">Total Ledger Balance</p>
+                        <h2 id="totalLedgerBalance" class="text-xl font-bold">₹0.00</h2>
+                    </div>
+                    <button onclick="addNewLedgerRow()"
+                        class="bg-white text-amber-700 px-3 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center space-x-1 hover:bg-amber-50 transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Row</span>
+                    </button>
+                </div>
+
+                <!-- Excel-like Ledger Book Section -->
+                <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-amber-600 text-sm"><i class="fa-solid fa-book"></i></span>
+                            <h3 class="text-xs font-bold text-slate-800 tracking-wider">EXCEL LEDGER BOOK</h3>
+                        </div>
+                        <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded">Editable
+                            Grid</span>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs border-collapse" id="excelLedgerTable">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                    <th class="p-2 border-r border-slate-200 w-10 text-center">#</th>
+                                    <th class="p-2 border-r border-slate-200 min-w-[100px]">Date</th>
+                                    <th class="p-2 border-r border-slate-200 min-w-[130px]">Particulars</th>
+                                    <th class="p-2 border-r border-slate-200 min-w-[90px]">Debit (₹)</th>
+                                    <th class="p-2 border-r border-slate-200 min-w-[90px]">Credit (₹)</th>
+                                    <th class="p-2 text-center w-12">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerTableBody">
+                                <!-- Empty by default: User can add rows clicking "+ Add Row" -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Fully Functional Calculator Section -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+                        <span class="text-blue-600 text-sm"><i class="fa-solid fa-calculator"></i></span>
+                        <h3 class="text-xs font-bold text-slate-800 tracking-wider">FINANCIAL & METAL CALCULATOR</h3>
+                    </div>
+
+                    <div class="bg-slate-900 text-white p-3 rounded-xl text-right font-mono text-lg tracking-widest overflow-x-auto"
+                        id="calcDisplay">
+                        0
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+                        <button onclick="calcClear()"
+                            class="bg-rose-100 text-rose-600 p-3 rounded-xl hover:bg-rose-200 transition">C</button>
+                        <button onclick="calcAppend('/')"
+                            class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">÷</button>
+                        <button onclick="calcAppend('*')"
+                            class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">×</button>
+                        <button onclick="calcBack()"
+                            class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition"><i
+                                class="fa-solid fa-delete-left"></i></button>
+
+                        <button onclick="calcAppend('7')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">7</button>
+                        <button onclick="calcAppend('8')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">8</button>
+                        <button onclick="calcAppend('9')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">9</button>
+                        <button onclick="calcAppend('-')"
+                            class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">-</button>
+
+                        <button onclick="calcAppend('4')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">4</button>
+                        <button onclick="calcAppend('5')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">5</button>
+                        <button onclick="calcAppend('6')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">6</button>
+                        <button onclick="calcAppend('+')"
+                            class="bg-slate-100 text-slate-700 p-3 rounded-xl hover:bg-slate-200 transition">+</button>
+
+                        <button onclick="calcAppend('1')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">1</button>
+                        <button onclick="calcAppend('2')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">2</button>
+                        <button onclick="calcAppend('3')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">3</button>
+                        <button onclick="calcCompute()"
+                            class="row-span-2 bg-[#d4af37] text-white p-3 rounded-xl hover:bg-amber-600 transition flex items-center justify-center text-base">=</button>
+
+                        <button onclick="calcAppend('0')"
+                            class="col-span-2 bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">0</button>
+                        <button onclick="calcAppend('.')"
+                            class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl hover:bg-slate-100 transition">.</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- TAB 3: FINANCE TAB END                     -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- SCREEN 2: ADD PRODUCT PAGE START           -->
+        <!-- ========================================== -->
+        <div id="addProductScreen"
+            class="hidden flex flex-col flex-1 bg-slate-100 overflow-y-auto pb-10 absolute inset-0 z-30">
+
+            <!-- Top Header -->
+            <div
+                class="bg-[#d4af37] text-white px-4 py-3.5 flex items-center justify-between shadow-md sticky top-0 z-20 flex-shrink-0">
+                <div class="flex items-center space-x-3 overflow-hidden">
+                    <button onclick="switchScreen('dashboardScreen')"
+                        class="text-xl focus:outline-none flex-shrink-0"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h1 class="text-base font-bold tracking-wide truncate">Add New Product</h1>
+                </div>
+                <div
+                    class="bg-white/20 px-2.5 py-1 rounded-full text-xs font-semibold flex items-center space-x-1 flex-shrink-0">
+                    <span id="imgCountText">0/15</span>
+                    <span class="text-[10px] opacity-80">15 left</span>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="p-4 space-y-4 max-w-full overflow-hidden">
+
+                <!-- Product Images Selection Box -->
+                <div class="space-y-1">
+                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Product Images *
+                        (MAX 7)</label>
+
+                    <input type="file" id="productImageInput" accept="image/*" multiple class="hidden"
+                        onchange="handleImageUpload(event)">
+
+                    <div onclick="document.getElementById('productImageInput').click()"
+                        class="border-2 border-dashed border-amber-300 bg-amber-50/30 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-amber-50 transition">
+                        <div class="text-3xl mb-2 text-amber-600 relative">
+                            <i class="fa-solid fa-camera"></i>
+                            <span class="absolute -top-1 -right-2 text-xs">✨</span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800">Tap to select images</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Up to 7 images · first is primary</p>
+                    </div>
+
+                    <div id="imagePreviewContainer" class="grid grid-cols-4 gap-2 pt-2 hidden">
+                        <!-- Dynamically added images -->
+                    </div>
+                </div>
+
+                <!-- Basic Info Section -->
+                <div class="space-y-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xs font-bold text-amber-700 tracking-wider">BASIC INFO</h2>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-slate-600 block">CATEGORY *</label>
+                        <div class="relative">
+                            <select id="productCategorySelect"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:outline-none focus:border-amber-500 appearance-none">
+                                <option value="" disabled selected>Select category</option>
+                            </select>
+                            <div class="absolute right-3 top-3 text-slate-400 pointer-events-none text-xs"><i
+                                    class="fa-solid fa-chevron-down"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-slate-600 block">PRODUCT NAME</label>
+                        <input type="text" id="prodNameInput" placeholder="Enter Product Name"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <!-- Metal & Weight Section -->
+                <div class="space-y-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xs font-bold text-amber-700 tracking-wider">METAL & WEIGHT</h2>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-semibold text-slate-600 block">METAL TYPE *</label>
+                            <select id="prodMetalType" onchange="autoCalculateProductPrice()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none">
+                                <option value="gold">Gold</option>
+                                <option value="silver">Silver</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-semibold text-slate-600 block">CARAT / PURITY</label>
+                            <select id="prodPurity" onchange="autoCalculateProductPrice()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none">
+                                <option value="24K">24K</option>
+                                <option value="22K" selected>22K</option>
+                                <option value="18K">18K</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-semibold text-slate-600 block">SIZE</label>
+                            <input type="text" id="prodSize" placeholder="Size"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-700">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-semibold text-slate-600 block">WEIGHT(G)</label>
+                            <input type="number" id="prodWeight" value="" oninput="autoCalculateProductPrice()"
+                                placeholder="0"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-700">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-semibold text-slate-600 block">G. PRICE(₹)</label>
+                            <input type="text" id="prodAutoPrice" readonly value="₹0"
+                                class="w-full bg-amber-50/50 border border-amber-300 rounded-xl px-2 py-2 text-xs font-bold text-amber-800">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Product Button -->
+                <button onclick="saveAndUploadProduct()"
+                    class="w-full bg-[#d4af37] text-white font-bold py-3.5 px-6 rounded-2xl shadow-md hover:bg-amber-600 transition text-sm flex items-center justify-center space-x-2">
+                    <span>Upload Product</span>
+                </button>
+
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 2: ADD PRODUCT PAGE END             -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- SCREEN 6: VIEW CATALOGUE PAGE START        -->
+        <!-- ========================================== -->
+        <div id="viewCatalogueScreen"
+            class="hidden flex flex-col flex-1 bg-slate-50 overflow-y-auto pb-16 absolute inset-0 z-40">
+
+            <!-- Top Header with Store Banner -->
+            <div class="bg-[#d4af37] text-white p-4 flex items-center justify-between shadow-md sticky top-0 z-20">
+                <div class="flex items-center space-x-3">
+                    <button onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <div class="flex items-center space-x-2">
+                        <div
+                            class="w-9 h-9 bg-[#f3ead8] rounded-full flex items-center justify-center text-amber-700 font-bold overflow-hidden shadow border border-[#dfd3b9]">
+                            <img id="catStoreLogo" src="https://placehold.co/80x80/d4af37/ffffff?text=Logo"
+                                decoding="async" alt="Store Logo"
+                                class="w-full h-full object-cover rounded-full transition-transform duration-300 hover:scale-105">
+                        </div>
+                        <span id="catStoreName" class="text-sm font-bold tracking-wide truncate max-w-[160px]">Your
+                            Store Name</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2 relative">
+                    <button onclick="alertBox('Search clicked')"
+                        class="bg-white/20 p-2 rounded-full text-white text-xs"><i
+                            class="fa-solid fa-search"></i></button>
+
+                    <!-- Three Dot Menu Button -->
+                    <button onclick="toggleCatalogueOptionsMenu()"
+                        class="bg-white/20 p-2 rounded-full text-white text-xs focus:outline-none"><i
+                            class="fa-solid fa-ellipsis-vertical"></i></button>
+
+                    <!-- Catalogue Options Dropdown Menu -->
+                    <div id="catalogueOptionsMenu"
+                        class="absolute right-0 top-10 w-48 bg-white rounded-2xl shadow-2xl border border-slate-200 hidden z-50 py-2 text-slate-800 text-xs">
+                        <a href="#" onclick="toggleCatalogueOptionsMenu(); switchScreen('storeProfileScreen');"
+                            class="flex items-center space-x-2 px-4 py-2.5 hover:bg-amber-50 font-medium">
+                            <i class="fa-solid fa-store text-amber-600"></i>
+                            <span>Store Profile</span>
+                        </a>
+                        <a href="#" onclick="toggleCatalogueOptionsMenu(); alertBox('Catalogue Link Copied!');"
+                            class="flex items-center space-x-2 px-4 py-2.5 hover:bg-amber-50 font-medium">
+                            <i class="fa-solid fa-share-nodes text-emerald-600"></i>
+                            <span>Share Catalogue</span>
+                        </a>
+                        <a href="#" onclick="toggleCatalogueOptionsMenu(); switchScreen('dashboardScreen');"
+                            class="flex items-center space-x-2 px-4 py-2.5 hover:bg-amber-50 font-medium border-t border-slate-100">
+                            <i class="fa-solid fa-gauge text-blue-600"></i>
+                            <span>Go to Dashboard</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Rates Bar -->
+            <div
+                class="bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-between text-xs shadow-sm">
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-slate-700">Gold 24K:</span>
+                    <span id="catGoldDisplay" class="font-bold text-amber-700">₹0/10g</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-slate-700">Silver:</span>
+                    <span id="catSilverDisplay" class="font-bold text-slate-700">₹0/kg</span>
+                </div>
+            </div>
+
+            <!-- Categories Horizontal Scroll (Dynamic) -->
+            <div id="catalogueCategoriesBar"
+                class="bg-white px-3 py-3 border-b border-slate-200 overflow-x-auto no-scrollbar flex space-x-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Products List / No Products State -->
+            <div class="p-4 flex-1 flex flex-col items-center justify-center">
+                <div id="catalogueProductsArea" class="w-full space-y-3">
+                    <div id="noProductsPlaceholder"
+                        class="flex flex-col items-center justify-center py-16 text-center space-y-3">
+                        <div
+                            class="w-16 h-16 bg-slate-200 text-slate-400 rounded-full flex items-center justify-center text-xl shadow-inner">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">No products found.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View All Products Fixed Button -->
+            <div class="p-3 bg-white border-t border-slate-200 text-center">
+                <button onclick="switchScreen('dashboardScreen')"
+                    class="bg-[#d4af37] text-white font-bold text-xs px-6 py-2.5 rounded-full shadow hover:bg-amber-600 transition">
+                    <i class="fa-solid fa-list"></i> View All Products & Dashboard
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 6: VIEW CATALOGUE PAGE END          -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- SCREEN 7: STORE PROFILE PAGE START         -->
+        <!-- ========================================== -->
+        <div id="storeProfileScreen"
+            class="hidden flex flex-col flex-1 bg-slate-50 overflow-y-auto pb-16 absolute inset-0 z-40">
+
+            <!-- Header with Back & Share -->
+            <div
+                class="bg-[#d4af37] text-white px-4 py-3.5 flex items-center justify-between shadow-md sticky top-0 z-20">
+                <button onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none"><i
+                        class="fa-solid fa-arrow-left"></i></button>
+                <button onclick="alertBox('Profile Link Copied!')" class="text-lg focus:outline-none"><i
+                        class="fa-solid fa-share-nodes"></i></button>
+            </div>
+
+            <!-- Store Banner & Profile Avatar -->
+            <div class="relative bg-gradient-to-r from-[#231a16] via-[#3d2508] to-[#5c1d24] aspect-[21/9] sm:h-40 w-full flex items-center justify-center">
+                <div class="absolute inset-0 overflow-hidden">
+                    <img id="profileBannerImg"
+                        src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=75"
+                        loading="lazy" decoding="async" alt="Store Banner"
+                        class="w-full h-full object-cover opacity-65 transition-transform duration-300 hover:scale-[1.02]">
+                </div>
+                <div
+                    class="absolute -bottom-10 w-24 h-24 bg-[#fffdf8] rounded-full border-4 border-white shadow-xl overflow-hidden flex items-center justify-center">
+                    <img id="storeProfileAvatar" src="https://placehold.co/120x120/d4af37/ffffff?text=Logo"
+                        loading="lazy" decoding="async" alt="Store Avatar"
+                        class="w-full h-full object-cover rounded-full transition-transform duration-300 hover:scale-105">
+                </div>
+            </div>
+
+            <!-- Store Details Header -->
+            <div class="pt-12 px-4 pb-4 text-center space-y-1 border-b border-slate-200 bg-white">
+                <h2 id="profileStoreName" class="text-lg font-bold text-slate-900">Your Store Name</h2>
+                <p class="text-xs text-rose-600 font-medium flex items-center justify-center space-x-1">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="profileStoreAddress">Not Provided</span>
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-3 pt-3">
+                    <button onclick="alertBox('Calling Store...')"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>Call Now</span>
+                    </button>
+                    <button onclick="alertBox('Opening WhatsApp...')"
+                        class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contact Info Cards -->
+            <div class="p-4 space-y-3">
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 font-bold">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Store Owner</p>
+                        <p id="profileOwnerName" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 font-bold">
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Mobile</p>
+                        <p id="profileMobile" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 font-bold">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">WhatsApp</p>
+                        <p id="profileWhatsapp" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 font-bold">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Email</p>
+                        <p id="profileEmail" class="text-xs font-bold text-slate-800">Not Provided</p>
+                    </div>
+                </div>
+
+                <!-- Total Products Summary Card -->
+                <div
+                    class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Total Products</p>
+                        <h3 id="profileTotalProdCount" class="text-xl font-bold text-amber-700">0</h3>
+                    </div>
+                    <button onclick="switchScreen('viewCatalogueScreen')"
+                        class="bg-[#d4af37] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow hover:bg-amber-600 transition">
+                        View Catalogue
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 7: STORE PROFILE PAGE END           -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- SCREEN 3: EDIT PROFILE PAGE START          -->
+        <!-- ========================================== -->
+        <div id="editProfileScreen"
+            class="hidden flex flex-col flex-1 bg-slate-50 overflow-y-auto pb-12 absolute inset-0 z-40">
+            <div
+                class="bg-[#d4af37] text-white px-4 py-3.5 flex items-center space-x-3 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <button onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none"><i
+                        class="fa-solid fa-arrow-left"></i></button>
+                <h1 class="text-base font-bold tracking-wide">Edit Profile</h1>
+            </div>
+
+            <div class="p-4 space-y-5">
+                <!-- Image Uploads for Store -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="flex flex-col items-center">
+                        <input type="file" id="logoInput" accept="image/*" class="hidden"
+                            onchange="previewProfileImage(event, 'storeLogoPreview')">
+                        <div onclick="document.getElementById('logoInput').click()"
+                            class="group w-24 aspect-square bg-[#faf6ee] border-2 border-dashed border-amber-300 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden shadow-sm relative">
+                            <img id="storeLogoPreview" src="https://placehold.co/120x120/d4af37/ffffff?text=Logo"
+                                loading="lazy" decoding="async" alt="Store Logo Preview"
+                                class="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105">
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-600 mt-1.5">Store Logo</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <input type="file" id="ownerInput" accept="image/*" class="hidden"
+                            onchange="previewProfileImage(event, 'ownerPhotoPreview')">
+                        <div onclick="document.getElementById('ownerInput').click()"
+                            class="group w-24 aspect-square bg-[#faf6ee] border-2 border-dashed border-amber-300 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden shadow-sm relative">
+                            <img id="ownerPhotoPreview" src="https://placehold.co/120x120/d4af37/ffffff?text=Owner"
+                                loading="lazy" decoding="async" alt="Owner Photo Preview"
+                                class="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105">
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-600 mt-1.5">Owner Photo</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <input type="file" id="storePhotoInput" accept="image/*" class="hidden"
+                            onchange="previewProfileImage(event, 'storePhotoPreview')">
+                        <div onclick="document.getElementById('storePhotoInput').click()"
+                            class="group w-24 aspect-square bg-[#faf6ee] border-2 border-dashed border-amber-300 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden shadow-sm relative">
+                            <img id="storePhotoPreview" src="https://placehold.co/120x120/d4af37/ffffff?text=Store"
+                                loading="lazy" decoding="async" alt="Store Banner Preview"
+                                class="w-full h-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105">
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-600 mt-1.5">Store Banner</span>
+                    </div>
+                </div>
+
+                <!-- Empty Form Fields for User Input -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Store Name *</label>
+                        <input type="text" id="inputStoreName" value="" placeholder="Enter your business/store name"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Store Owner Name *</label>
+                        <input type="text" id="inputOwnerName" value="" placeholder="Enter owner name"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Mobile / WhatsApp Number</label>
+                        <input type="text" id="inputMobile" value="" placeholder="Enter 10-digit mobile number"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Email ID</label>
+                        <input type="email" id="inputEmail" value="" placeholder="Enter business email"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-bold text-slate-700 block">Store Address</label>
+                        <input type="text" id="inputAddress" value="" placeholder="Enter city / full address"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium">
+                    </div>
+                </div>
+
+                <button onclick="saveProfileChanges()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Update Profile</span>
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 3: EDIT PROFILE PAGE END            -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- SCREEN 4: MANAGE GROUPS & CATEGORIES START -->
+        <!-- ========================================== -->
+        <div id="categoriesScreen"
+            class="hidden flex flex-col flex-1 bg-slate-100 overflow-y-auto pb-16 absolute inset-0 z-40">
+            <div
+                class="bg-[#d4af37] text-white px-4 py-3.5 flex items-center space-x-3 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <button onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none"><i
+                        class="fa-solid fa-arrow-left"></i></button>
+                <h1 class="text-base font-bold tracking-wide">Manage Groups & Categories</h1>
+            </div>
+
+            <div class="p-4 space-y-4 flex-1">
+                <!-- Groups Section -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-amber-600"><i class="fa-solid fa-folder text-sm"></i></span>
+                            <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Groups</h2>
+                        </div>
+                        <span id="groupCountBadge"
+                            class="text-[10px] bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">0
+                            groups</span>
+                    </div>
+
+                    <div id="groupsListContainer" class="space-y-2">
+                        <!-- Dynamically rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Categories Section -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-amber-600"><i class="fa-solid fa-folder-open text-sm"></i></span>
+                            <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Parent Categories</h2>
+                        </div>
+                        <span id="categoryCountBadge"
+                            class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">0
+                            categories</span>
+                    </div>
+
+                    <div id="categoriesListContainer" class="space-y-2">
+                        <!-- Dynamically rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="sticky bottom-0 bg-white/90 backdrop-blur border-t border-slate-200 p-3 flex space-x-3">
+                <button onclick="openNewGroupModal()"
+                    class="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-folder-plus"></i><span>+ Group</span>
+                </button>
+                <button onclick="openNewCategoryModal()"
+                    class="flex-1 bg-blue-600 text-white font-bold py-3 rounded-xl shadow text-xs flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-folder-open"></i><span>+ Category</span>
+                </button>
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 4: MANAGE GROUPS & CATEGORIES END   -->
+        <!-- ========================================== -->
+
+        <!-- ========================================== -->
+        <!-- SCREEN 5: UPDATE METAL RATES START         -->
+        <!-- ========================================== -->
+        <div id="metalRatesScreen"
+            class="hidden flex flex-col flex-1 bg-slate-100 overflow-y-auto pb-12 absolute inset-0 z-40">
+            <div
+                class="bg-[#d4af37] text-white px-4 py-3.5 flex items-center space-x-3 shadow-md sticky top-0 z-20 flex-shrink-0">
+                <button onclick="switchScreen('dashboardScreen')" class="text-xl focus:outline-none"><i
+                        class="fa-solid fa-arrow-left"></i></button>
+                <h1 class="text-base font-bold tracking-wide">Update Metal Rates</h1>
+            </div>
+
+            <div class="p-4 space-y-4">
+                <div
+                    class="bg-amber-50 border border-amber-300 text-amber-900 p-3.5 rounded-2xl text-xs flex items-start space-x-2.5">
+                    <span class="text-amber-600 text-sm mt-0.5"><i class="fa-solid fa-circle-exclamation"></i></span>
+                    <p class="leading-relaxed">These rates are specific to your shop and will be used to calculate
+                        product prices in real-time.</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <h2 class="text-xs font-bold text-amber-700 tracking-wider">BASE RATES</h2>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-slate-600 block">GOLD 24K (per 10g)</label>
+                        <input type="number" id="baseGoldRateInput" value="" placeholder="Enter Gold Rate (e.g. 75000)"
+                            oninput="recalculateMetalRates()"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-semibold text-slate-600 block">SILVER (per kg)</label>
+                        <input type="number" id="baseSilverRateInput" value=""
+                            placeholder="Enter Silver Rate (e.g. 90000)" oninput="recalculateMetalRates()"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800">
+                    </div>
+                </div>
+                <!-- 
+                <button onclick="switchScreen('dashboardScreen'); alertBox('Metal Rates Updated Successfully!');"
+                    class="w-full bg-[#d4af37] hover:bg-amber-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Save & Recalculate Rates</span>
+                </button> -->
+                <button onclick="saveMetalRates()"
+                    class="w-full bg-[#d4af37] hover:bg-amber-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Save & Recalculate Rates</span>
+                </button>
+
+
+            </div>
+        </div>
+        <!-- ========================================== -->
+        <!-- SCREEN 5: UPDATE METAL RATES END           -->
+        <!-- ========================================== -->
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS FOR NEW GROUP & CATEGORY            -->
+    <!-- ========================================== -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+        <!-- New Group Modal -->
+        <div id="groupModal" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 hidden">
+            <h3 class="text-base font-bold text-slate-800">New Group</h3>
+            <input type="text" id="newGroupNameInput" placeholder="Enter group name"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeModals()"
+                    class="flex-1 bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button>
+                <button onclick="saveNewGroup()"
+                    class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold">Add Group</button>
+            </div>
+        </div>
+
+        <!-- New Category Modal -->
+        <div id="categoryModal" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 hidden">
+            <h3 class="text-base font-bold text-slate-800">New Category</h3>
+            <input type="text" id="newCategoryNameInput" placeholder="Enter category name"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs">
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeModals()"
+                    class="flex-1 bg-slate-100 py-2.5 rounded-xl text-xs font-bold">Cancel</button>
+                <button onclick="saveNewCategory()"
+                    class="flex-1 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-bold">Add Category</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Custom JavaScript File Link -->
+    <!-- [UPDATED: QR Code library - Existing functionality preserved] -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+    <script src="catalogue-ui/media-polish.js?v=20261204"></script>
+
+</body>
+
+</html>
