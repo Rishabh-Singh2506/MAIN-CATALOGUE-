@@ -34,12 +34,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     <!-- Custom CSS File Link -->
-    <link rel="stylesheet" href="style.css?v=20261207">
+    <link rel="stylesheet" href="style.css?v=20261208">
     <link rel="stylesheet" href="catalogue-ui/design-tokens.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/catalogue.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/subscription.css?v=20261204">
     <!-- Prebuilt Tailwind (tools/tailwind). Loaded last, same order as the old CDN. -->
-    <link rel="stylesheet" href="assets/tailwind.css?v=20261207c">
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261208">
 </head>
 
 <body class="flex justify-center items-start min-h-screen bg-[#f4ede0] p-0 overflow-x-hidden">
@@ -1561,67 +1561,52 @@
         </div>
 <!-- Login / Register / PIN Modal -->
         <!-- Login / Register / PIN Modal -->
-        <div id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle"
-            class="auth-card bg-white w-full max-w-md rounded-3xl shadow-2xl hidden max-h-[92vh] overflow-y-auto">
-            <div class="auth-head flex items-start justify-between gap-3 px-6 pt-6 pb-4">
-                <div>
-                    <h3 id="authModalTitle" class="text-lg font-extrabold text-[#231a16]">Owner Login</h3>
-                    <p id="authModalSubtitle" class="text-xs text-[#6b5b4f] mt-0.5">Login to manage your catalogue</p>
-                </div>
-                <button type="button" onclick="closeModals()" aria-label="Close"
-                    class="w-10 h-10 -mr-2 -mt-1 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+        <div id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" class="auth-sheet hidden">
+            <!-- Header -->
+            <div class="auth-top">
+                <button type="button" id="authBackBtn" onclick="authGoBack()" aria-label="Back" class="auth-icon-btn invisible">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="auth-brand-mini"><span>J</span> Catalogue</div>
+                <button type="button" id="authCloseBtn" onclick="closeAuth()" aria-label="Close" class="auth-icon-btn">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="px-6 pb-6 space-y-4">
-                <!-- Login / Register tabs -->
-                <div id="authTabsWrap" class="grid grid-cols-2 gap-1 bg-[#f4ede0] p-1 rounded-2xl text-sm font-bold" role="tablist">
-                    <button id="authTabLogin" type="button" role="tab" onclick="switchAuthTab('login')"
-                        class="py-2.5 rounded-xl bg-white text-slate-900 shadow-sm transition">Login</button>
-                    <button id="authTabSignup" type="button" role="tab" onclick="switchAuthTab('signup')"
-                        class="py-2.5 rounded-xl text-slate-500 transition">Register Store</button>
+            <div class="auth-body">
+                <div class="auth-hero">
+                    <div id="authAvatar" class="auth-avatar"><i class="fa-solid fa-store"></i></div>
+                    <h3 id="authModalTitle" class="auth-title">Owner Login</h3>
+                    <p id="authModalSubtitle" class="auth-subtitle">Login to manage your catalogue</p>
                 </div>
 
-                <!-- Login method: Email OTP or PIN -->
-                <div id="authMethodWrap" class="flex gap-2 text-xs font-bold">
-                    <button id="authMethodOtp" type="button" onclick="switchAuthMethod('otp')"
-                        class="auth-method flex-1 py-2.5 rounded-xl border-2 border-[#b89342] bg-[#fbf6ea] text-[#5c1d24] transition">
-                        <i class="fa-regular fa-envelope mr-1"></i> Email OTP
-                    </button>
-                    <button id="authMethodPin" type="button" onclick="switchAuthMethod('pin')"
-                        class="auth-method flex-1 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 transition">
-                        <i class="fa-solid fa-key mr-1"></i> 6-Digit PIN
-                    </button>
-                </div>
-
-                <!-- Reset PIN notice -->
-                <div id="authResetNotice" class="hidden bg-[#fbf6ea] border border-[#e5d3a6] rounded-2xl px-4 py-3 text-xs text-[#5c1d24] leading-relaxed">
-                    <i class="fa-solid fa-circle-info mr-1"></i>
-                    Enter your registered email. We will send a 6-digit OTP. After verifying, you can set a new PIN.
-                </div>
-
-                <!-- Sign Up Only Fields -->
-                <div id="signupExtraFields" class="space-y-3 hidden">
-                    <div>
-                        <label for="authStoreNameInput" class="auth-label">Store / Business Name *</label>
-                        <input type="text" id="authStoreNameInput" autocomplete="organization" maxlength="80"
-                            placeholder="e.g. Royal Jewellers" class="auth-input">
+                <!-- STEP: account (email, first time on this device) -->
+                <div id="emailStep" class="auth-step">
+                    <div id="authTabsWrap" class="auth-tabs" role="tablist">
+                        <button id="authTabLogin" type="button" role="tab" onclick="switchAuthTab('login')" class="auth-tab is-active">Login</button>
+                        <button id="authTabSignup" type="button" role="tab" onclick="switchAuthTab('signup')" class="auth-tab">New Store</button>
                     </div>
-                    <div>
-                        <label for="authOwnerNameInput" class="auth-label">Owner Name *</label>
-                        <input type="text" id="authOwnerNameInput" autocomplete="name" maxlength="80"
-                            placeholder="Enter your full name" class="auth-input">
-                    </div>
-                    <div>
-                        <label for="authMobileInput" class="auth-label">Mobile / WhatsApp Number *</label>
-                        <input type="tel" id="authMobileInput" autocomplete="tel" inputmode="numeric" maxlength="15"
-                            placeholder="10-digit mobile number" class="auth-input">
-                    </div>
-                </div>
 
-                <!-- Step 1: Email -->
-                <div id="emailStep" class="space-y-3">
+                    <div id="authResetNotice" class="auth-notice hidden">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="authResetNoticeText">Enter your registered email. We will send a 6-digit OTP.</span>
+                    </div>
+
+                    <div id="signupExtraFields" class="space-y-3 hidden">
+                        <div>
+                            <label for="authStoreNameInput" class="auth-label">Store / Business Name *</label>
+                            <input type="text" id="authStoreNameInput" autocomplete="organization" maxlength="80" placeholder="e.g. Royal Jewellers" class="auth-input">
+                        </div>
+                        <div>
+                            <label for="authOwnerNameInput" class="auth-label">Owner Name *</label>
+                            <input type="text" id="authOwnerNameInput" autocomplete="name" maxlength="80" placeholder="Enter your full name" class="auth-input">
+                        </div>
+                        <div>
+                            <label for="authMobileInput" class="auth-label">Mobile / WhatsApp Number *</label>
+                            <input type="tel" id="authMobileInput" autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number" class="auth-input">
+                        </div>
+                    </div>
+
                     <div>
                         <label for="authUsernameInput" class="auth-label">Email Address *</label>
                         <input type="email" id="authUsernameInput" autocomplete="email" inputmode="email" maxlength="254"
@@ -1629,60 +1614,70 @@
                             onkeydown="if(event.key==='Enter'){event.preventDefault();sendOtpCode();}">
                     </div>
                     <button type="button" id="authSendOtpBtn" onclick="sendOtpCode()" class="auth-btn-primary">
-                        <i class="fa-solid fa-paper-plane"></i> <span>Send OTP</span>
+                        <span>Continue</span> <i class="fa-solid fa-arrow-right"></i>
                     </button>
-                    <p class="text-[11px] text-center text-[#6b5b4f]">OTP is free and sent to your email inbox.</p>
+                    <p id="authEmailNote" class="auth-note">We send a one-time code to your email to confirm it is you.</p>
+                    <button type="button" id="authUsePinLink" onclick="useEmailWithPin()" class="auth-link w-full text-center text-sm">
+                        <i class="fa-solid fa-key"></i> Already have a PIN? Login with PIN
+                    </button>
                 </div>
 
-                <!-- Step 2: OTP -->
-                <div id="otpStep" class="space-y-3 hidden">
-                    <p id="authOtpHint" class="text-xs text-center text-emerald-700 font-semibold"></p>
+                <!-- STEP: email OTP -->
+                <div id="otpStep" class="auth-step hidden">
+                    <p id="authOtpHint" class="auth-notice auth-notice-ok"></p>
                     <div>
-                        <label for="authOtpInput" class="auth-label">Enter 6-Digit OTP *</label>
+                        <label for="authOtpInput" class="auth-label">6-digit code from email</label>
                         <input type="text" id="authOtpInput" autocomplete="one-time-code" inputmode="numeric" maxlength="6"
-                            placeholder="••••••" class="auth-input text-center text-xl font-bold tracking-[0.5em]"
+                            placeholder="------" class="auth-input auth-code-input"
+                            oninput="this.value=this.value.replace(/\D/g,'').slice(0,6); if(this.value.length===6) verifyOtpAndRegister();"
                             onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOtpAndRegister();}">
                     </div>
                     <button id="authSubmitBtn" type="button" onclick="verifyOtpAndRegister()" class="auth-btn-primary">
-                        <i class="fa-solid fa-circle-check"></i> <span>Verify &amp; Continue</span>
+                        <span>Verify</span> <i class="fa-solid fa-circle-check"></i>
                     </button>
-                    <div class="flex justify-between items-center text-xs pt-1">
+                    <div class="flex justify-between items-center text-sm">
                         <button type="button" id="authResendBtn" onclick="sendOtpCode()" class="auth-link">Resend OTP</button>
-                        <button type="button" onclick="backToEmailStep()" class="auth-link-muted">Change Email</button>
+                        <button type="button" id="authChangeEmailBtn" onclick="backToEmailStep()" class="auth-link-muted">Change email</button>
                     </div>
+                    <p class="auth-note">Not in inbox? Check the Spam folder.</p>
                 </div>
 
-                <!-- PIN Login -->
-                <div id="pinStep" class="space-y-3 hidden">
-                    <div>
-                        <label for="authPinIdentifierInput" class="auth-label">Registered Email or Mobile *</label>
-                        <input type="text" id="authPinIdentifierInput" autocomplete="username" maxlength="254"
-                            placeholder="you@example.com or 9876543210" class="auth-input">
+                <!-- STEP: PIN pad (login / create / confirm) -->
+                <div id="pinStep" class="auth-step hidden">
+                    <input type="hidden" id="authPinIdentifierInput">
+                    <input type="password" id="authPinInput" class="auth-pin-hidden" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="6-digit PIN"
+                        oninput="onPinTyped()" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPinPad();}">
+                    <div id="pinDots" class="pin-dots" onclick="$('authPinInput').focus()" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span><span></span>
                     </div>
-                    <div>
-                        <label for="authPinInput" class="auth-label">6-Digit PIN *</label>
-                        <div class="relative">
-                            <input type="password" id="authPinInput" autocomplete="current-password" inputmode="numeric" maxlength="6"
-                                placeholder="••••••" class="auth-input pr-12 text-center text-xl font-bold tracking-[0.5em]"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault();loginWithTempPin();}">
-                            <button type="button" onclick="togglePinVisibility('authPinInput', this)" aria-label="Show PIN"
-                                class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full text-slate-400 hover:text-slate-700">
-                                <i class="fa-regular fa-eye"></i>
-                            </button>
-                        </div>
+                    <p id="authPinError" class="pin-error" role="alert"></p>
+                    <div class="pin-pad" id="pinPad">
+                        <button type="button" onclick="pinKey('1')">1</button>
+                        <button type="button" onclick="pinKey('2')">2</button>
+                        <button type="button" onclick="pinKey('3')">3</button>
+                        <button type="button" onclick="pinKey('4')">4</button>
+                        <button type="button" onclick="pinKey('5')">5</button>
+                        <button type="button" onclick="pinKey('6')">6</button>
+                        <button type="button" onclick="pinKey('7')">7</button>
+                        <button type="button" onclick="pinKey('8')">8</button>
+                        <button type="button" onclick="pinKey('9')">9</button>
+                        <span></span>
+                        <button type="button" onclick="pinKey('0')">0</button>
+                        <button type="button" onclick="pinKey('back')" aria-label="Delete"><i class="fa-solid fa-delete-left"></i></button>
                     </div>
-                    <button type="button" id="authPinLoginBtn" onclick="loginWithTempPin()" class="auth-btn-secondary">
-                        <i class="fa-solid fa-unlock-keyhole"></i> <span>Login with PIN</span>
-                    </button>
-                    <div class="flex justify-between items-center text-xs pt-1">
+                    <div id="pinLoginLinks" class="flex justify-between items-center text-sm">
                         <button type="button" onclick="startForgotPin()" class="auth-link">Forgot PIN?</button>
-                        <button type="button" onclick="switchAuthMethod('otp')" class="auth-link-muted">No PIN? Use Email OTP</button>
+                        <button type="button" onclick="useAnotherAccount()" class="auth-link-muted">Use another account</button>
                     </div>
                 </div>
 
-                <p class="text-[10px] text-center text-slate-400 pt-1">
-                    <i class="fa-solid fa-shield-halved"></i> Secure login. Never share your OTP or PIN with anyone.
-                </p>
+                <!-- STEP: working -->
+                <div id="authBusyStep" class="auth-step hidden text-center py-8">
+                    <div class="auth-spinner"></div>
+                    <p id="authBusyText" class="auth-note mt-4">Please wait...</p>
+                </div>
+
+                <p class="auth-secure"><i class="fa-solid fa-shield-halved"></i> Secure login. Never share your OTP or PIN.</p>
             </div>
         </div>
 
@@ -1735,7 +1730,7 @@
 
     <!-- Supabase JS (pinned, self-hosted). Razorpay + QR load on demand. -->
     <script src="assets/vendor/supabase-2.120.0.min.js"></script>
-    <script src="script.js?v=20261207b"></script>
+    <script src="script.js?v=20261208"></script>
     <script src="catalogue-ui/footer-modals.js?v=20261204"></script>
     <script src="catalogue-ui/search-autocomplete.js?v=20261204"></script>
     <script src="catalogue-ui/subscription.js?v=20261204-rzp2"></script>

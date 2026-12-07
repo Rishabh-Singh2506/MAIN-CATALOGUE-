@@ -18,6 +18,19 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+// Read the session id from a Supabase access token (no signature check needed:
+// the token was just issued to us by Supabase).
+function sessionIdFromJwt(token: string): string | null {
+  try {
+    const part = token.split(".")[1] || "";
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((part.length + 3) % 4);
+    const payload = JSON.parse(atob(b64));
+    return typeof payload.session_id === "string" ? payload.session_id : null;
+  } catch {
+    return null;
+  }
+}
+
 function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for") || "";
   const first = fwd.split(",")[0].trim();
@@ -66,6 +79,14 @@ Deno.serve(async (req: Request) => {
     if (status === "locked") {
       return json({ error: "PIN locked after 5 wrong attempts. Try after 15 minutes or use Forgot PIN.", code: "locked" }, 423);
     }
+    if (status === "reverify" && check?.email) {
+      // PIN is correct but the 2-day email KYC is due: app must verify by email OTP.
+      return json({
+        error: "Please verify your email with OTP (required every 2 days).",
+        code: "reverify",
+        email: check.email,
+      }, 403);
+    }
     if (status !== "ok" || !check?.email) {
       const left = typeof check?.left === "number" ? check.left : null;
       return json({
@@ -94,6 +115,21 @@ Deno.serve(async (req: Request) => {
     });
     if (verifyErr || !sess?.session) {
       console.error("verifyOtp error", verifyErr?.message);
+      return json({ error: "Login failed. Please try again." }, 500);
+    }
+
+    // Remember that this session came from PIN (it cannot be used for email KYC).
+    const sid = sessionIdFromJwt(sess.session.access_token);
+    if (!sid) {
+      console.error("no session_id in token");
+      return json({ error: "Login failed. Please try again." }, 500);
+    }
+    const { error: regErr } = await admin.rpc("register_pin_session", {
+      p_session_id: sid,
+      p_user_id: sess.session.user.id,
+    });
+    if (regErr) {
+      console.error("register_pin_session error", regErr.message);
       return json({ error: "Login failed. Please try again." }, 500);
     }
 
