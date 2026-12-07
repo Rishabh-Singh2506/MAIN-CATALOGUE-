@@ -636,6 +636,12 @@ function routeInitialScreen() {
   }
 
   if (pid) { openProduct(Number(pid)); }
+
+  if (params.get('forgotPin') === '1' && !isOwner) {
+    startForgotPin();
+  } else if (isOwner) {
+    maybePromptCreatePin();
+  }
 }
 
 /* ==========================================
@@ -801,34 +807,144 @@ function alertBox(message) {
 /* ==========================================
    6. SECURE AUTHENTICATION (SUPABASE EMAIL OTP)
 ========================================== */
-function openAuthModal(mode = 'login') {
+let authMethod = 'otp';          // 'otp' | 'pin' (login tab only)
+let authResetPinFlow = false;    // true when user came via "Forgot PIN"
+let otpCountdownTimer = null;
+
+function openAuthModal(mode = 'login', method) {
   closeModals();
   if ($('modalOverlay')) $('modalOverlay').classList.remove('hidden');
   if ($('authModal')) $('authModal').classList.remove('hidden');
-  switchAuthTab(mode);
+  authResetPinFlow = false;
+  let lastId = '';
+  try { lastId = localStorage.getItem('ubc_last_login_id') || ''; } catch (e) {}
+  if (lastId && $('authPinIdentifierInput') && !$('authPinIdentifierInput').value) $('authPinIdentifierInput').value = lastId;
+  if (lastId.includes('@') && $('authUsernameInput') && !$('authUsernameInput').value) $('authUsernameInput').value = lastId;
+  // Returning owners who used a PIN before land on the PIN tab
+  const preferPin = method ? method === 'pin' : Boolean(lastId && localStorage.getItem('ubc_has_pin') === '1');
+  switchAuthTab(mode, preferPin ? 'pin' : 'otp');
 }
 
-function switchAuthTab(mode) {
-  authMode = mode;
+function setAuthTitle(title, subtitle) {
+  if ($('authModalTitle')) $('authModalTitle').innerText = title;
+  if ($('authModalSubtitle')) $('authModalSubtitle').innerText = subtitle || '';
+}
+
+function switchAuthTab(mode, method) {
+  authMode = mode === 'signup' ? 'signup' : 'login';
   const loginTab = $('authTabLogin');
   const signupTab = $('authTabSignup');
-  const extraFields = $('signupExtraFields');
-  const title = $('authModalTitle');
+  const on = 'py-2.5 rounded-xl bg-white text-slate-900 shadow-sm transition';
+  const off = 'py-2.5 rounded-xl text-slate-500 transition';
+  if (loginTab) { loginTab.className = authMode === 'login' ? on : off; loginTab.setAttribute('aria-selected', String(authMode === 'login')); }
+  if (signupTab) { signupTab.className = authMode === 'signup' ? on : off; signupTab.setAttribute('aria-selected', String(authMode === 'signup')); }
+  if ($('authTabsWrap')) $('authTabsWrap').classList.remove('hidden');
+  if ($('authResetNotice')) $('authResetNotice').classList.add('hidden');
+  authResetPinFlow = false;
 
-  if ($('emailStep')) $('emailStep').classList.remove('hidden');
-  if ($('otpStep')) $('otpStep').classList.add('hidden');
-  if ($('authOtpInput')) $('authOtpInput').value = '';
-
-  if (mode === 'signup') {
-    if (title) title.innerText = 'Register Your Store';
-    if (extraFields) extraFields.classList.remove('hidden');
-    if (signupTab) signupTab.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition';
-    if (loginTab) loginTab.className = 'py-2 rounded-lg text-slate-500 transition';
+  if (authMode === 'signup') {
+    setAuthTitle('Register Your Store', 'Create your free digital catalogue in 1 minute');
+    if ($('signupExtraFields')) $('signupExtraFields').classList.remove('hidden');
+    if ($('authMethodWrap')) $('authMethodWrap').classList.add('hidden');
+    showAuthStep('email');
   } else {
-    if (title) title.innerText = 'Owner Login';
-    if (extraFields) extraFields.classList.add('hidden');
-    if (loginTab) loginTab.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition';
-    if (signupTab) signupTab.className = 'py-2 rounded-lg text-slate-500 transition';
+    setAuthTitle('Owner Login', 'Login to manage your catalogue');
+    if ($('signupExtraFields')) $('signupExtraFields').classList.add('hidden');
+    if ($('authMethodWrap')) $('authMethodWrap').classList.remove('hidden');
+    switchAuthMethod(method || 'otp');
+  }
+}
+
+function switchAuthMethod(method) {
+  authMethod = method === 'pin' ? 'pin' : 'otp';
+  const otpBtn = $('authMethodOtp');
+  const pinBtn = $('authMethodPin');
+  if (otpBtn) otpBtn.classList.toggle('is-active', authMethod === 'otp');
+  if (pinBtn) pinBtn.classList.toggle('is-active', authMethod === 'pin');
+  [otpBtn, pinBtn].forEach(b => {
+    if (!b) return;
+    const active = b.classList.contains('is-active');
+    b.classList.toggle('border-slate-200', !active);
+    b.classList.toggle('text-slate-600', !active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  if (authMode === 'login' && authMethod === 'pin') {
+    showAuthStep('pin');
+    setTimeout(() => {
+      const idEl = $('authPinIdentifierInput');
+      (idEl && !idEl.value ? idEl : $('authPinInput'))?.focus();
+    }, 50);
+  } else {
+    showAuthStep('email');
+  }
+}
+
+function showAuthStep(step) {
+  if ($('emailStep')) $('emailStep').classList.toggle('hidden', step !== 'email');
+  if ($('otpStep')) $('otpStep').classList.toggle('hidden', step !== 'otp');
+  if ($('pinStep')) $('pinStep').classList.toggle('hidden', step !== 'pin');
+  if (step === 'email' && $('authOtpInput')) $('authOtpInput').value = '';
+}
+
+// "Forgot PIN": verify email with OTP, then set a new PIN
+function startForgotPin() {
+  if ($('modalOverlay')) $('modalOverlay').classList.remove('hidden');
+  if ($('authModal')) $('authModal').classList.remove('hidden');
+  authMode = 'login';
+  authResetPinFlow = true;
+  setAuthTitle('Reset Your PIN', 'Verify your email to set a new PIN');
+  if ($('authTabsWrap')) $('authTabsWrap').classList.add('hidden');
+  if ($('authMethodWrap')) $('authMethodWrap').classList.add('hidden');
+  if ($('signupExtraFields')) $('signupExtraFields').classList.add('hidden');
+  if ($('authResetNotice')) $('authResetNotice').classList.remove('hidden');
+  const idVal = ($('authPinIdentifierInput')?.value || '').trim();
+  if (idVal.includes('@') && $('authUsernameInput')) $('authUsernameInput').value = idVal;
+  showAuthStep('email');
+  setTimeout(() => $('authUsernameInput')?.focus(), 50);
+}
+
+function togglePinVisibility(inputId, btn) {
+  const el = $(inputId);
+  if (!el) return;
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  if (btn) {
+    btn.setAttribute('aria-label', show ? 'Hide PIN' : 'Show PIN');
+    btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+  }
+}
+
+function startOtpCountdown() {
+  const btn = $('authResendBtn');
+  if (!btn) return;
+  if (otpCountdownTimer) clearInterval(otpCountdownTimer);
+  const tick = () => {
+    const left = OTP_RESEND_SECONDS - Math.floor((Date.now() - otpLastSentAt) / 1000);
+    if (left <= 0) {
+      clearInterval(otpCountdownTimer);
+      otpCountdownTimer = null;
+      btn.disabled = false;
+      btn.textContent = 'Resend OTP';
+    } else {
+      btn.disabled = true;
+      btn.textContent = `Resend OTP in ${left}s`;
+    }
+  };
+  tick();
+  otpCountdownTimer = setInterval(tick, 1000);
+}
+
+function setBtnBusy(id, busy, busyText) {
+  const b = $(id);
+  if (!b) return;
+  const label = b.querySelector('span');
+  if (busy) {
+    if (label && b.dataset.label === undefined) b.dataset.label = label.textContent;
+    b.disabled = true;
+    if (label) label.textContent = busyText || 'Please wait...';
+  } else {
+    b.disabled = false;
+    if (label && b.dataset.label !== undefined) label.textContent = b.dataset.label;
   }
 }
 
@@ -837,14 +953,15 @@ async function sendOtpCode() {
 
   const email = ($('authUsernameInput')?.value || '').trim().toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return alertBox('Kripya sahi email address enter karein.');
+    $('authUsernameInput')?.focus();
+    return alertBox('Please enter a valid email address.');
   }
 
   if (authMode === 'signup') {
     const mobileVal = ($('authMobileInput')?.value || '').trim();
     if (mobileVal.replace(/\D/g, '').length < 10) {
       if ($('authMobileInput')) $('authMobileInput').focus();
-      return alertBox('Kripya 10-digit mobile / phone number enter karein.');
+      return alertBox('Please enter a valid 10-digit mobile number.');
     }
     const derivedName = deriveStoreNameFromVerifiedEmail(email);
     if ($('authStoreNameInput') && !$('authStoreNameInput').value.trim()) {
@@ -857,43 +974,43 @@ async function sendOtpCode() {
 
   const secondsPassed = Math.floor((Date.now() - otpLastSentAt) / 1000);
   if (email === otpLastEmail && secondsPassed < OTP_RESEND_SECONDS) {
-    const wait = OTP_RESEND_SECONDS - secondsPassed;
-    if ($('emailStep')) $('emailStep').classList.add('hidden');
-    if ($('otpStep')) $('otpStep').classList.remove('hidden');
-    return alertBox('OTP pehle hi bheja ja chuka hai. ' + wait + ' second baad dobara try karein.');
+    showAuthStep('otp');
+    startOtpCountdown();
+    return alertBox('OTP already sent. Please check your email (also Spam folder).');
   }
 
   otpSending = true;
+  setBtnBusy('authSendOtpBtn', true, 'Sending OTP...');
   try {
     const { error } = await supabaseClient.auth.signInWithOtp({
       email: email,
-      options: {
-        shouldCreateUser: authMode === 'signup'
-      }
+      options: { shouldCreateUser: authMode === 'signup' }
     });
 
     if (error) {
       const msg = (error.message || '').toLowerCase();
       if (msg.includes('signups not allowed') || msg.includes('not found')) {
-        return alertBox('Is email se koi store registered nahi hai. Pehle "Register" karein.');
+        return alertBox('No store is registered with this email. Please use "Register Store".');
       }
       if (msg.includes('rate limit') || msg.includes('security purposes') || error.status === 429) {
-        return alertBox('Bahut jaldi-jaldi OTP maanga gaya. Thodi der baad dobara try karein.');
+        return alertBox('Too many OTP requests. Please wait a minute and try again.');
       }
-      return alertBox('OTP bhejne mein error aayi: ' + error.message);
+      return alertBox('Could not send OTP: ' + error.message);
     }
 
     otpLastSentAt = Date.now();
     otpLastEmail = email;
-    if ($('emailStep')) $('emailStep').classList.add('hidden');
-    if ($('otpStep')) $('otpStep').classList.remove('hidden');
+    showAuthStep('otp');
+    if ($('authOtpHint')) $('authOtpHint').textContent = `6-digit OTP sent to ${email}`;
     if ($('authOtpInput')) { $('authOtpInput').value = ''; $('authOtpInput').focus(); }
-    alertBox('6-digit OTP aapke email par bhej diya gaya hai!');
+    startOtpCountdown();
+    alertBox('OTP sent! Please check your email.');
   } catch (err) {
     console.error('sendOtpCode error:', err);
-    alertBox('Network error. Internet check karke dobara try karein.');
+    alertBox('Network error. Please check your internet and try again.');
   } finally {
     otpSending = false;
+    setBtnBusy('authSendOtpBtn', false);
   }
 }
 
@@ -930,6 +1047,7 @@ async function loginWithTempPin() {
   if (!/^\d{6}$/.test(pin)) return alertBox('Enter valid 6-digit PIN.');
 
   pinLoginBusy = true;
+  setBtnBusy('authPinLoginBtn', true, 'Checking PIN...');
   try {
     const res = await ownerPinLogin(identifier, pin);
     if (!res.ok) return alertBox(res.message);
@@ -953,7 +1071,10 @@ async function loginWithTempPin() {
       user_id: res.userId,
       username: identifier
     }));
-    try { localStorage.setItem('ubc_last_login_id', identifier); } catch (e) {}
+    try {
+      localStorage.setItem('ubc_last_login_id', identifier);
+      localStorage.setItem('ubc_has_pin', '1');
+    } catch (e) {}
     if ($('authPinInput')) $('authPinInput').value = '';
 
     closeModals();
@@ -968,12 +1089,113 @@ async function loginWithTempPin() {
     alertBox('Network error. Please try again.');
   } finally {
     pinLoginBusy = false;
+    setBtnBusy('authPinLoginBtn', false);
   }
 }
 
+/* ---------- Create / Change / Reset PIN ---------- */
+async function openPinSetupModal(mode = 'change') {
+  if (!isOwner) {
+    return openAuthModal('login');
+  }
+  let hasPin = false;
+  if (mode !== 'reset') {
+    try {
+      const { data } = await supabaseClient.rpc('has_my_pin');
+      hasPin = data === true;
+    } catch (e) {}
+  }
+  const title = mode === 'reset' ? 'Set a New PIN' : (hasPin ? 'Change Login PIN' : 'Create Login PIN');
+  const sub = mode === 'reset'
+    ? 'Your email is verified. Choose a new 6-digit PIN.'
+    : (hasPin ? 'Choose a new 6-digit PIN for quick login.' : 'Login faster next time with a 6-digit PIN instead of OTP.');
+  const pinField = (id, label, auto) => `
+    <div>
+      <label for="${id}" class="auth-label">${label}</label>
+      <div class="relative">
+        <input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="${auto}" placeholder="••••••"
+          class="auth-input pr-12 text-center text-xl font-bold tracking-[0.5em]">
+        <button type="button" onclick="togglePinVisibility('${id}', this)" aria-label="Show PIN"
+          class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full text-slate-400 hover:text-slate-700"><i class="fa-regular fa-eye"></i></button>
+      </div>
+    </div>`;
+  modal(`
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-lg font-extrabold text-[#231a16]">${q(title)}</h3>
+        <p class="text-xs text-[#6b5b4f] mt-0.5">${q(sub)}</p>
+      </div>
+      <button type="button" onclick="closeUI()" aria-label="Close" class="w-10 h-10 -mr-2 rounded-full text-slate-400 hover:bg-slate-100"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    ${pinField('pinNewInput', 'New 6-digit PIN *', 'new-password')}
+    ${pinField('pinConfirmInput', 'Confirm PIN *', 'new-password')}
+    <p class="text-[11px] text-[#6b5b4f]"><i class="fa-solid fa-circle-info"></i> Avoid easy PINs like 123456 or 111111. You can log in with your email or mobile + PIN.</p>
+    <p id="pinSetupStatus" class="hidden text-xs font-semibold text-center text-rose-600"></p>
+    <button type="button" id="pinSaveBtn" onclick="savePinFromModal()" class="auth-btn-primary"><i class="fa-solid fa-key"></i> <span>Save PIN</span></button>
+    ${mode === 'reset' ? '' : `<button type="button" onclick="dismissPinPrompt()" class="w-full text-xs font-semibold text-[#6b5b4f] py-2 hover:underline">${hasPin ? 'Cancel' : 'Skip for now'}</button>`}
+  `);
+  setTimeout(() => $('pinNewInput')?.focus(), 60);
+}
+
+let pinSaveBusy = false;
+async function savePinFromModal() {
+  if (pinSaveBusy) return;
+  const a = ($('pinNewInput')?.value || '').trim();
+  const b = ($('pinConfirmInput')?.value || '').trim();
+  const status = $('pinSetupStatus');
+  const fail = msg => { if (status) { status.textContent = msg; status.classList.remove('hidden'); } };
+  if (!/^\d{6}$/.test(a)) return fail('PIN must be exactly 6 digits.');
+  if (a !== b) return fail('Both PINs do not match.');
+  if (/^(\d)\1{5}$/.test(a) || ['123456', '654321', '012345', '543210', '123123', '112233'].includes(a)) {
+    return fail('This PIN is too easy. Please choose another.');
+  }
+  pinSaveBusy = true;
+  setBtnBusy('pinSaveBtn', true, 'Saving...');
+  try {
+    const { error } = await supabaseClient.rpc('set_my_pin', { p_new_pin: a });
+    if (error) return fail(error.message || 'Could not save PIN. Please try again.');
+    try { localStorage.setItem('ubc_has_pin', '1'); } catch (e) {}
+    closeUI();
+    alertBox('PIN saved! Next time login with email/mobile + PIN.');
+  } catch (err) {
+    fail('Network error. Please try again.');
+  } finally {
+    pinSaveBusy = false;
+    setBtnBusy('pinSaveBtn', false);
+  }
+}
+
+function dismissPinPrompt() {
+  try {
+    sessionStorage.setItem('ubc_pin_prompt_done', '1');
+    localStorage.setItem('ubc_pin_prompt_skip_until', String(Date.now() + 3 * 24 * 60 * 60 * 1000));
+  } catch (e) {}
+  closeUI();
+}
+
+// After an OTP login, suggest creating a PIN once per session if owner has none
+async function maybePromptCreatePin() {
+  if (!isOwner) return;
+  try {
+    if (sessionStorage.getItem('ubc_pin_prompt_done') === '1') return;
+    if (Number(localStorage.getItem('ubc_pin_prompt_skip_until') || 0) > Date.now()) return;
+    sessionStorage.setItem('ubc_pin_prompt_done', '1');
+    const { data, error } = await supabaseClient.rpc('has_my_pin');
+    if (error) return;
+    if (data === true) {
+      localStorage.setItem('ubc_has_pin', '1');
+      return;
+    }
+    setTimeout(() => {
+      const m = $('uiModal');
+      if (!m || m.classList.contains('hidden')) openPinSetupModal('create');
+    }, 900);
+  } catch (e) {}
+}
+
 function backToEmailStep() {
-  if ($('otpStep')) $('otpStep').classList.add('hidden');
-  if ($('emailStep')) $('emailStep').classList.remove('hidden');
+  showAuthStep('email');
+  setTimeout(() => $('authUsernameInput')?.focus(), 50);
 }
 
 async function verifyOtpAndRegister() {
@@ -983,10 +1205,11 @@ async function verifyOtpAndRegister() {
   const token = ($('authOtpInput')?.value || '').replace(/\D/g, '');
 
   if (!token || token.length < 6) {
-    return alertBox('Kripya pura 6-digit OTP enter karein.');
+    return alertBox('Please enter the full 6-digit OTP.');
   }
 
   otpVerifying = true;
+  setBtnBusy('authSubmitBtn', true, 'Verifying...');
   try {
     const { data, error } = await supabaseClient.auth.verifyOtp({
       email: email,
@@ -995,7 +1218,7 @@ async function verifyOtpAndRegister() {
     });
 
     if (error || !data || !data.user) {
-      return alertBox('Galat OTP ya verification fail ho gaya: ' + (error?.message || 'Unknown error'));
+      return alertBox('Wrong or expired OTP. Please try again.');
     }
 
     const userUUID = data.user.id;
@@ -1030,7 +1253,7 @@ async function verifyOtpAndRegister() {
 
       if (storeErr && !String(storeErr.message).includes('duplicate')) {
         console.error("Store Insert Error:", storeErr);
-        return alertBox('Store banane mein error aayi: ' + storeErr.message);
+        return alertBox('Could not create store: ' + storeErr.message);
       }
 
       const res = await supabaseClient
@@ -1043,10 +1266,12 @@ async function verifyOtpAndRegister() {
 
     if (!storeData) {
       try { await supabaseClient.auth.signOut(); } catch (e) {}
-      return alertBox('Is email se koi store registered nahi hai. Pehle "Register" karein.');
+      return alertBox('No store is registered with this email. Please use "Register Store".');
     }
 
     const storeIdToUse = String(storeData.id);
+    const wasResetFlow = authResetPinFlow;
+    authResetPinFlow = false;
     loggedInStoreId = storeIdToUse;
     currentStoreId = storeIdToUse;
     isOwner = true;
@@ -1057,20 +1282,30 @@ async function verifyOtpAndRegister() {
     }));
     localStorage.removeItem('ubc_landing_draft');
 
+    try { localStorage.setItem('ubc_last_login_id', email); } catch (e) {}
+
     otpLastSentAt = 0;
     otpLastEmail = '';
+    if (otpCountdownTimer) { clearInterval(otpCountdownTimer); otpCountdownTimer = null; }
     closeModals();
-    window.__ubcForwardToAddProduct = true;
+    window.__ubcForwardToAddProduct = !wasResetFlow;
     window.history.replaceState({}, '', catLink());
     updateAuthUIVisibility();
     await loadAllDataFromSupabase();
-    switchScreen('addProductScreen');
-    alertBox('Account verified! Opening Add Product...');
+    if (wasResetFlow) {
+      switchScreen('dashboardScreen');
+      openPinSetupModal('reset');
+    } else {
+      switchScreen('addProductScreen');
+      alertBox('Login successful!');
+      maybePromptCreatePin();
+    }
   } catch (err) {
     console.error('verifyOtpAndRegister error:', err);
-    alertBox('Kuch galat ho gaya. Dobara try karein.');
+    alertBox('Something went wrong. Please try again.');
   } finally {
     otpVerifying = false;
+    setBtnBusy('authSubmitBtn', false);
   }
 }
 
@@ -2876,7 +3111,9 @@ function settingsScreen() {
     <div class="p-4 space-y-2 pb-16">` +
     grp('ACCOUNT', [
       ['👤', 'Store Profile & Edit', 'View store profile & edit details', "openMyProfileFromMenu()"],
-      ['🔗', 'Share & Copy Store Link', 'Share your store link with customers', 'openShareModal()']
+      ['🔗', 'Share & Copy Store Link', 'Share your store link with customers', 'openShareModal()'],
+      ['🔑', 'Login PIN', 'Create or change your 6-digit login PIN', "openPinSetupModal('change')"],
+      ['🚪', 'Logout', 'Sign out from this device', 'openLogoutConfirmModal()']
     ]) +
     grp('CATALOGUE', [
       ['📋', 'Product View Settings', 'Control what shows on product cards', 'viewSheet()'],
