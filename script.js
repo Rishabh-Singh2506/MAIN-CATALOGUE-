@@ -38,7 +38,18 @@ const $ = id => document.getElementById(id);
 const q = s => String(s ?? '')
   .replace(/&/g, '&amp;')
   .replace(/"/g, '&quot;')
-  .replace(/</g, '&lt;');
+  .replace(/'/g, '&#39;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+// Safe JS string argument inside an HTML attribute, e.g. onclick="fn(${jsq(x)})"
+const jsq = s => q(JSON.stringify(String(s ?? '')));
+// Only allow safe image URLs (https / data:image / blob)
+const safeUrl = u => {
+  const s = String(u ?? '').trim();
+  return /^(https:\/\/|data:image\/|blob:)/i.test(s) ? s : '';
+};
+// Store id from URL must be a plain id (letters, digits, - or _)
+const validStoreId = id => /^[A-Za-z0-9_-]{1,64}$/.test(String(id ?? ''));
 const IMG = 'https://placehold.co/300x300/d4af37/ffffff?text=Product';
 
 // Schema ke hisab se products, groups, ledger_entries ka store_id bigint (number) hai
@@ -51,10 +62,17 @@ function numericStoreId(id) {
   return 1;
 }
 
-const PUBLIC_STORE_FIELDS = 'id, store_name, owner_name, logo_url, owner_photo_url, banner_url, gold_rate_24k, silver_rate_kg, updated_at';
+const PUBLIC_STORE_FIELDS = 'id, store_name, owner_name, mobile, whatsapp, address, logo_url, owner_photo_url, banner_url, gold_rate_24k, silver_rate_kg, extra, updated_at';
 function currentStoreRefId() {
   const id = String(currentStoreId ?? '').trim();
   return id && id !== '1' ? id : null;
+}
+// Filter a query to the current store only (text store id or legacy numeric id)
+function scopeToStore(query) {
+  const ref = currentStoreRefId();
+  return ref && !/^\d+$/.test(ref)
+    ? query.eq('store_ref_id', ref)
+    : query.eq('store_id', numericStoreId(currentStoreId));
 }
 
 const DEF = {
@@ -100,37 +118,23 @@ function applyLandingPrefillIfPresent() {
 }
 
 async function fetchStoreProductsSafe(storeId) {
-  const numStore = numericStoreId(storeId);
-  const res = await supabaseClient
+  const res = await scopeToStore(supabaseClient
     .from('products')
-    .select('*')
-    .eq('store_id', numStore)
+    .select('*'))
     .is('deleted_at', null)
     .order('id', { ascending: false });
 
-  if (!res.error) return res.data || [];
-
-  console.warn('Store products query fallback triggered:', res.error.message);
-  const { data: fallbackProds, error: fallbackErr } = await supabaseClient
-    .from('products')
-    .select('*')
-    .eq('store_id', 1)
-    .is('deleted_at', null)
-    .order('id', { ascending: false });
-
-  if (fallbackErr) {
-    console.error('Products fallback error:', fallbackErr);
+  if (res.error) {
+    console.error('Products load error:', res.error.message);
     return [];
   }
-  return fallbackProds || [];
+  return res.data || [];
 }
 
 async function fetchDeletedProductsSafe(storeId) {
-  const numStore = numericStoreId(storeId);
-  const { data, error } = await supabaseClient
+  const { data, error } = await scopeToStore(supabaseClient
     .from('products')
-    .select('*')
-    .eq('store_id', numStore)
+    .select('*'))
     .not('deleted_at', 'is', null)
     .order('deleted_at', { ascending: false });
   if (error) {
@@ -183,7 +187,7 @@ const catLink = () => `${BASE()}?store=${encodeURIComponent(currentStoreId)}`;
 const prodLink = id => `${BASE()}?store=${encodeURIComponent(currentStoreId)}&product=${encodeURIComponent(id)}`;
 const pcode = p => p.code || '#' + String(p.id).padStart(4, '0');
 const pnum = p => parseFloat(String(p.price).replace(/[^\d.]/g, '')) || 0;
-const pimg = p => (p.images && p.images[0]) || IMG;
+const pimg = p => safeUrl(p.images && p.images[0]) || IMG;
 const ownerNo = () => (S.mobile || '').replace(/\D/g, '').slice(-10);
 const wa = (num, text) => window.open(
   'https://wa.me/' + (num ? '91' + String(num).replace(/\D/g, '').slice(-10) : '') +
@@ -398,7 +402,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 async function initializeMultiStoreSession() {
   const params = new URLSearchParams(window.location.search);
-  const urlStore = params.get('store');
+  const rawStore = params.get('store');
+  const urlStore = validStoreId(rawStore) ? rawStore : null;
 
   let savedSession = null;
   try {
@@ -419,18 +424,6 @@ async function initializeMultiStoreSession() {
         .eq('user_id', session.user.id)
         .maybeSingle();
       if (storeData) { loggedInStoreId = String(storeData.id); }
-    }
-  } else if (savedSession && savedSession.store_id && savedSession.pin_login) {
-    const { data: pinRow } = await supabaseClient
-      .from('temp_pin_login')
-      .select('store_id')
-      .eq('store_id', String(savedSession.store_id))
-      .limit(1)
-      .maybeSingle();
-    if (pinRow?.store_id) {
-      loggedInStoreId = String(pinRow.store_id);
-    } else {
-      localStorage.removeItem('ubc_owner_session');
     }
   } else {
     localStorage.removeItem('ubc_owner_session');
@@ -476,12 +469,19 @@ function updateAuthUIVisibility() {
 ========================================== */
 async function loadAllDataFromSupabase() {
   try {
-    const storeFields = isOwner ? '*' : PUBLIC_STORE_FIELDS;
-    let { data: settings } = await supabaseClient
-      .from('store_settings')
-      .select(storeFields)
-      .eq('id', String(currentStoreId))
-      .maybeSingle();
+    let settings = null;
+    if (isOwner) {
+      const { data: mine } = await supabaseClient.rpc('get_my_store');
+      settings = Array.isArray(mine) ? (mine[0] || null) : (mine || null);
+    }
+    if (!settings) {
+      const { data: pub } = await supabaseClient
+        .from('store_settings')
+        .select(PUBLIC_STORE_FIELDS)
+        .eq('id', String(currentStoreId))
+        .maybeSingle();
+      settings = pub || null;
+    }
 
     if (!settings && !isOwner) {
       const { data: firstStore } = await supabaseClient
@@ -570,10 +570,9 @@ async function loadAllDataFromSupabase() {
     if ($('dashDeletedCountBadge')) $('dashDeletedCountBadge').innerText = deletedProductsList.length;
 
     if (isOwner) {
-      const { data: ledger } = await supabaseClient
+      const { data: ledger } = await scopeToStore(supabaseClient
         .from('ledger_entries')
-        .select('*')
-        .eq('store_id', numStoreId)
+        .select('*'))
         .order('id');
       const storeLedger = ledger || [];
       const tbody = $('ledgerTableBody');
@@ -898,35 +897,78 @@ async function sendOtpCode() {
   }
 }
 
+// Owner PIN login: checked on the server (hashed PIN + lockout), returns a real session
+async function ownerPinLogin(identifier, pin) {
+  const { data, error } = await supabaseClient.functions.invoke('pin-login', {
+    body: { identifier, pin }
+  });
+  if (error) {
+    let msg = 'Login failed. Please try again.';
+    try {
+      const ctx = error.context && typeof error.context.json === 'function' ? await error.context.json() : null;
+      if (ctx && ctx.error) msg = ctx.error;
+    } catch (e) {}
+    return { ok: false, message: msg };
+  }
+  if (!data || !data.access_token || !data.refresh_token) {
+    return { ok: false, message: (data && data.error) || 'Login failed. Please try again.' };
+  }
+  const { error: setErr } = await supabaseClient.auth.setSession({
+    access_token: data.access_token,
+    refresh_token: data.refresh_token
+  });
+  if (setErr) return { ok: false, message: 'Login failed. Please try again.' };
+  return { ok: true, userId: data.user_id };
+}
+
+let pinLoginBusy = false;
 async function loginWithTempPin() {
+  if (pinLoginBusy) return;
+  const identifier = ($('authPinIdentifierInput')?.value || $('authUsernameInput')?.value || '').trim().toLowerCase();
   const pin = ($('authPinInput')?.value || '').trim();
+  if (!identifier) return alertBox('Enter your registered email or mobile number.');
   if (!/^\d{6}$/.test(pin)) return alertBox('Enter valid 6-digit PIN.');
 
-  const { data, error } = await supabaseClient
-    .from('temp_pin_login')
-    .select('store_id, email')
-    .eq('pin', pin)
-    .maybeSingle();
+  pinLoginBusy = true;
+  try {
+    const res = await ownerPinLogin(identifier, pin);
+    if (!res.ok) return alertBox(res.message);
 
-  if (error || !data?.store_id) return alertBox('Invalid 6-digit PIN.');
+    const { data: storeData } = await supabaseClient
+      .from('store_settings')
+      .select('id')
+      .eq('user_id', res.userId)
+      .maybeSingle();
+    if (!storeData) {
+      try { await supabaseClient.auth.signOut(); } catch (e) {}
+      return alertBox('No store found for this account. Please register first.');
+    }
 
-  const storeIdToUse = String(data.store_id);
-  loggedInStoreId = storeIdToUse;
-  currentStoreId = storeIdToUse;
-  isOwner = true;
-  localStorage.setItem('ubc_owner_session', JSON.stringify({
-    store_id: storeIdToUse,
-    username: data.email || 'pin-owner',
-    pin_login: true
-  }));
+    const storeIdToUse = String(storeData.id);
+    loggedInStoreId = storeIdToUse;
+    currentStoreId = storeIdToUse;
+    isOwner = true;
+    localStorage.setItem('ubc_owner_session', JSON.stringify({
+      store_id: storeIdToUse,
+      user_id: res.userId,
+      username: identifier
+    }));
+    try { localStorage.setItem('ubc_last_login_id', identifier); } catch (e) {}
+    if ($('authPinInput')) $('authPinInput').value = '';
 
-  closeModals();
-  window.__ubcForwardToAddProduct = true;
-  window.history.replaceState({}, '', catLink());
-  updateAuthUIVisibility();
-  await loadAllDataFromSupabase();
-  switchScreen('addProductScreen');
-  alertBox('PIN Login successful! Opening Add Product...');
+    closeModals();
+    window.__ubcForwardToAddProduct = true;
+    window.history.replaceState({}, '', catLink());
+    updateAuthUIVisibility();
+    await loadAllDataFromSupabase();
+    switchScreen('addProductScreen');
+    alertBox('PIN Login successful! Opening Add Product...');
+  } catch (err) {
+    console.error('PIN login error:', err);
+    alertBox('Network error. Please try again.');
+  } finally {
+    pinLoginBusy = false;
+  }
 }
 
 function backToEmailStep() {
@@ -1235,7 +1277,7 @@ function handleImageUpload(event) {
         uploadedImagesList.push(e.target.result);
         const div = document.createElement('div');
         div.className = 'relative w-full h-16 bg-slate-200 rounded-xl overflow-hidden border border-amber-300 shadow-sm';
-        div.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+        div.innerHTML = `<img src="${q(safeUrl(e.target.result))}" class="w-full h-full object-cover">`;
         container.appendChild(div);
         if (countText) countText.innerText = `${uploadedImagesList.length}/7`;
       };
@@ -1633,7 +1675,7 @@ async function openDeletedProductsModal() {
     <div class="max-h-80 overflow-y-auto space-y-2.5 pt-1">
       ${deletedProductsList.length ? deletedProductsList.map(p => `
         <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
-          <img src="${pimg(p)}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-slate-200">
+          <img src="${q(pimg(p))}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-slate-200">
           <div class="flex-1 min-w-0">
             <p class="text-xs font-bold text-slate-800 truncate">${q(p.name)}</p>
             <p class="text-[11px] font-bold text-amber-700">${q(p.price)} ${p.category ? '• ' + q(p.category) : ''}</p>
@@ -1671,8 +1713,7 @@ function renderCatalogueCategories() {
   const catChips = uniqueCatNames.map(catName => {
     const count = productsList.filter(p => p.category === catName).length;
     const active = _cat === catName;
-    const safeName = catName.replace(/'/g, "\\'");
-    return `<button onclick="renderCatalogueProducts('${safeName}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center space-x-1.5 shadow-sm ${active ? 'bg-[#d4af37] text-white' : 'bg-slate-100 text-slate-700 hover:bg-amber-50 border border-slate-200'}">
+    return `<button onclick="renderCatalogueProducts(${jsq(catName)})" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center space-x-1.5 shadow-sm ${active ? 'bg-[#d4af37] text-white' : 'bg-slate-100 text-slate-700 hover:bg-amber-50 border border-slate-200'}">
       <span>${q(catName)}</span>
       <span class="text-[10px] opacity-80">${count}</span>
     </button>`;
@@ -1734,8 +1775,8 @@ function renderCatalogueProducts(cat = null, qs = '') {
     return `
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
       <div class="relative">
-        <img src="${pimg(p)}" onclick="openImg(this.src)" class="w-full aspect-square object-cover cursor-zoom-in">
-        ${v.code ? `<span class="absolute top-2 left-2 bg-white/90 text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">${pcode(p)}</span>` : ''}
+        <img src="${q(pimg(p))}" onclick="openImg(this.src)" class="w-full aspect-square object-cover cursor-zoom-in">
+        ${v.code ? `<span class="absolute top-2 left-2 bg-white/90 text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">${q(pcode(p))}</span>` : ''}
       </div>
       <div class="p-2.5 flex flex-col gap-1.5 flex-1">
         <h4 onclick="openProduct(${p.id})" class="text-xs sm:text-sm font-bold text-slate-800 cursor-pointer line-clamp-1 hover:text-amber-700">${q(p.name)}</h4>
@@ -1905,7 +1946,7 @@ function renderGroupsAndCategories() {
             <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 font-bold text-xs"><i class="fa-solid fa-folder"></i></div>
             <h4 class="text-xs font-bold text-slate-800">${q(g.name)}</h4>
           </div>
-          <button onclick="deleteGroup('${q(g.id)}')" class="text-rose-400 hover:text-rose-600 p-2"><i class="fa-solid fa-trash-can"></i></button>
+          <button onclick="deleteGroup(${jsq(g.id)})" class="text-rose-400 hover:text-rose-600 p-2"><i class="fa-solid fa-trash-can"></i></button>
         </div>`).join('');
     }
   }
@@ -1927,7 +1968,7 @@ function renderGroupsAndCategories() {
               <span class="text-[10px] text-slate-400">${count} products</span>
             </div>
           </div>
-          <button onclick="deleteCategory('${q(c.id)}')" class="text-rose-400 hover:text-rose-600 p-2"><i class="fa-solid fa-trash-can"></i></button>
+          <button onclick="deleteCategory(${jsq(c.id)})" class="text-rose-400 hover:text-rose-600 p-2"><i class="fa-solid fa-trash-can"></i></button>
         </div>`;
       }).join('');
     }
@@ -2161,7 +2202,7 @@ function openQuickAddCategoryModal() {
       ${categoriesList.length ? categoriesList.map(c => `
         <div class="flex items-center justify-between bg-slate-50 px-3 py-1.5 rounded-lg text-xs">
           <span class="font-semibold">${q(c.name)}</span>
-          <button type="button" onclick="deleteCategory('${q(c.id)}').then(() => openQuickAddCategoryModal())" class="text-rose-600 font-bold"><i class="fa-solid fa-trash"></i></button>
+          <button type="button" onclick="deleteCategory(${jsq(c.id)}).then(() => openQuickAddCategoryModal())" class="text-rose-600 font-bold"><i class="fa-solid fa-trash"></i></button>
         </div>
       `).join('') : '<p class="text-xs text-slate-400">No categories yet.</p>'}
     </div>
@@ -2207,7 +2248,7 @@ function openQuickAddGroupModal() {
       ${groupsList.length ? groupsList.map(g => `
         <div class="flex items-center justify-between bg-slate-50 px-3 py-1.5 rounded-lg text-xs">
           <span class="font-semibold">${q(g.name)}</span>
-          <button type="button" onclick="deleteGroup('${q(g.id)}').then(() => openQuickAddGroupModal())" class="text-rose-600 font-bold"><i class="fa-solid fa-trash"></i></button>
+          <button type="button" onclick="deleteGroup(${jsq(g.id)}).then(() => openQuickAddGroupModal())" class="text-rose-600 font-bold"><i class="fa-solid fa-trash"></i></button>
         </div>
       `).join('') : '<p class="text-xs text-slate-400">No groups yet.</p>'}
     </div>
@@ -2331,10 +2372,10 @@ function renderLedgerRowUI(entry, rowCount) {
   tr.className = 'border-b border-slate-200 hover:bg-amber-50/40';
   tr.innerHTML = `
     <td class="p-2 text-center text-slate-500 border-r border-slate-200 row-index">${rowCount}</td>
-    <td class="p-2 border-r border-slate-200"><input type="date" value="${entry.entry_date || ''}" onchange="updateLedgerEntry(${entry.id}, this)" class="w-full bg-transparent border-none text-xs focus:outline-none date-input"></td>
+    <td class="p-2 border-r border-slate-200"><input type="date" value="${q(entry.entry_date || '')}" onchange="updateLedgerEntry(${entry.id}, this)" class="w-full bg-transparent border-none text-xs focus:outline-none date-input"></td>
     <td class="p-2 border-r border-slate-200"><input type="text" value="${q(entry.particulars)}" onchange="updateLedgerEntry(${entry.id}, this)" class="w-full bg-transparent border-none text-xs focus:outline-none part-input" placeholder="Item/Name"></td>
-    <td class="p-2 border-r border-slate-200"><input type="number" value="${entry.debit || ''}" oninput="calculateLedgerTotals()" onchange="updateLedgerEntry(${entry.id}, this)" class="w-full bg-transparent border-none text-xs focus:outline-none debit-input text-rose-600 font-semibold"></td>
-    <td class="p-2 border-r border-slate-200"><input type="number" value="${entry.credit || ''}" oninput="calculateLedgerTotals()" onchange="updateLedgerEntry(${entry.id}, this)" class="w-full bg-transparent border-none text-xs focus:outline-none credit-input font-bold text-emerald-600"></td>
+    <td class="p-2 border-r border-slate-200"><input type="number" value="${q(entry.debit || '')}" oninput="calculateLedgerTotals()" onchange="updateLedgerEntry(${entry.id}, this)" class="w-full bg-transparent border-none text-xs focus:outline-none debit-input text-rose-600 font-semibold"></td>
+    <td class="p-2 border-r border-slate-200"><input type="number" value="${q(entry.credit || '')}" oninput="calculateLedgerTotals()" onchange="updateLedgerEntry(${entry.id}, this)" class="w-full bg-transparent border-none text-xs focus:outline-none credit-input font-bold text-emerald-600"></td>
     <td class="p-2 text-center"><button onclick="deleteLedgerRow(${entry.id}, this)" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button></td>`;
   tbody.appendChild(tr);
 }
@@ -2463,7 +2504,7 @@ function openImg(src) {
     l.onclick = () => l.classList.add('hidden');
     document.body.appendChild(l);
   }
-  l.innerHTML = `<img src="${src}" class="max-w-full max-h-full object-contain">`;
+  l.innerHTML = `<img src="${q(safeUrl(src))}" class="max-w-full max-h-full object-contain">`;
   l.classList.remove('hidden');
 }
 
@@ -2494,8 +2535,8 @@ function shareSheet(t, id) {
       <button onclick="closeUI()" class="text-slate-400 text-lg">✕</button>
     </div>
     <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-2">
-      <input readonly value="${window._sh.link}" class="w-full bg-transparent text-[11px] text-slate-700 focus:outline-none truncate">
-      <button onclick="navigator.clipboard.writeText('${window._sh.link}').then(()=>alertBox('Link Copied!'))" class="bg-[#d4af37] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex-shrink-0">Copy Link</button>
+      <input readonly value="${q(window._sh.link)}" class="w-full bg-transparent text-[11px] text-slate-700 focus:outline-none truncate">
+      <button onclick="navigator.clipboard.writeText(${jsq(window._sh.link)}).then(()=>alertBox('Link Copied!'))" class="bg-[#d4af37] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex-shrink-0">Copy Link</button>
     </div>
     <div class="grid grid-cols-3 gap-4 text-center text-xs pt-2">
       ${o.map((x, i) => `<button onclick="shareTo(${i})"><span class="w-11 h-11 mx-auto rounded-full flex items-center justify-center text-white text-lg" style="background:${x[1]}"><i class="${x[0]}"></i></span><span class="block mt-1 font-medium">${x[2]}</span></button>`).join('')}
@@ -2556,7 +2597,8 @@ function openProduct(id) {
     if ($('appMainContainer')) $('appMainContainer').appendChild(s);
   }
 
-  const im = p.images && p.images.length ? p.images : [IMG], v = S.extra.view;
+  const imgs = (p.images || []).map(safeUrl).filter(Boolean);
+  const im = imgs.length ? imgs : [IMG], v = S.extra.view;
   const chip = t => `<span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1 rounded-full">${t}</span>`;
 
   const body = isOwner ? `
@@ -2569,7 +2611,7 @@ function openProduct(id) {
     : `
     <h2 class="font-bold text-base">${q(p.name)}</h2>
     ${v.price ? `<p class="text-lg font-extrabold text-amber-700">${q(p.price)}</p>` : ''}
-    <div class="flex flex-wrap gap-2">${v.category && p.category ? chip(q(p.category)) : ''}${p.group_name ? chip('Group: ' + q(p.group_name)) : ''}${v.code ? chip(pcode(p)) : ''}${v.weight && p.weight ? chip(p.weight + 'g') : ''}${p.size ? chip(q(p.size)) : ''}${p.purity ? chip(q((p.metal_type || '') + ' ' + p.purity)) : ''}</div>
+    <div class="flex flex-wrap gap-2">${v.category && p.category ? chip(q(p.category)) : ''}${p.group_name ? chip('Group: ' + q(p.group_name)) : ''}${v.code ? chip(q(pcode(p))) : ''}${v.weight && p.weight ? chip(q(p.weight) + 'g') : ''}${p.size ? chip(q(p.size)) : ''}${p.purity ? chip(q((p.metal_type || '') + ' ' + p.purity)) : ''}</div>
     ${p.description ? `<p class="text-xs text-slate-600">${q(p.description)}</p>` : ''}
     ${p.location ? `<p class="text-xs text-rose-600"><i class="fa-solid fa-location-dot"></i> ${q(p.location)}</p>` : ''}`;
 
@@ -2588,8 +2630,8 @@ function openProduct(id) {
       </div>
     </div>
     <div class="p-4 space-y-3">
-      <div><img id="pdMain" src="${im[0]}" onclick="openImg(this.src)" class="w-full max-h-72 object-contain bg-white rounded-2xl border cursor-zoom-in">
-      <div class="flex gap-2 mt-2 overflow-x-auto">${im.map(u => `<img src="${u}" onclick="document.getElementById('pdMain').src='${u}'" class="w-14 h-14 rounded-xl object-cover border cursor-pointer">`).join('')}</div></div>
+      <div><img id="pdMain" src="${q(im[0])}" onclick="openImg(this.src)" class="w-full max-h-72 object-contain bg-white rounded-2xl border cursor-zoom-in">
+      <div class="flex gap-2 mt-2 overflow-x-auto">${im.map(u => `<img src="${q(u)}" onclick="document.getElementById('pdMain').src=${jsq(u)}" class="w-14 h-14 rounded-xl object-cover border cursor-pointer">`).join('')}</div></div>
       <div class="space-y-3">${body}
         <div class="flex gap-2 pt-2"><button onclick="enquire(${p.id})" class="${BTN} flex-1"><i class="fa-brands fa-whatsapp"></i> Enquiry</button><button onclick="addCart(${p.id})" class="${BTN} flex-1"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button></div>
       </div>
@@ -2674,7 +2716,7 @@ function openCart() {
   modal(`<h3 class="font-bold text-base">Your Cart</h3>` + (rows.length
     ? rows.map(r => `
       <div class="flex items-center gap-3">
-        <img src="${pimg(r.p)}" class="w-12 h-12 rounded-lg object-cover">
+        <img src="${q(pimg(r.p))}" class="w-12 h-12 rounded-lg object-cover">
         <div class="flex-1 text-xs"><b>${q(r.p.name)}</b><br>${q(r.p.price)}</div>
         <button onclick="chQ(${r.p.id},-1)" class="w-7 h-7 border rounded-full">−</button>
         <b>${r.q}</b>
@@ -2708,7 +2750,7 @@ function sendOrder() {
 function openQR() {
   modal(`<h3 class="font-bold text-base">Store QR Code</h3>
     <input id="qrOwner" value="${q(S.owner)}" placeholder="Owner name" class="${INP}" oninput="makeQR()">
-    <input id="qrLink" value="${catLink()}" class="${INP}" oninput="makeQR()">
+    <input id="qrLink" value="${q(catLink())}" class="${INP}" oninput="makeQR()">
     <p id="qrCap" class="text-center font-bold text-xs"></p><div id="qrBox" class="flex justify-center p-2"></div>
     <button onclick="dlQR()" class="${BTN}"><i class="fa-solid fa-download"></i> Download QR</button>`);
   makeQR();
@@ -2742,11 +2784,9 @@ function dlQR() {
 
 /* ---------- Customers ---------- */
 async function loadCustomers() {
-  const numStoreId = numericStoreId(currentStoreId);
-  const { data } = await supabaseClient
+  const { data } = await scopeToStore(supabaseClient
     .from('customers')
-    .select('*')
-    .eq('store_id', numStoreId)
+    .select('*'))
     .order('id', { ascending: false });
 
   customers = data || [];
@@ -2789,7 +2829,7 @@ function listCustomers(msg) {
       <div class="flex items-center gap-2 border-b pb-2 text-xs">
         <div class="flex-1"><b>${q(c.name)}</b><br><span class="text-slate-400">${q(c.mobile)}</span></div>
         <a href="tel:${q(c.mobile)}" class="p-2 text-blue-600"><i class="fa-solid fa-phone"></i></a>
-        <button onclick="wa('${q(c.mobile)}', ${msg === true ? 'catMsg()' : "''"})" class="p-2 text-green-600"><i class="fa-brands fa-whatsapp"></i></button>
+        <button onclick="wa(${jsq(c.mobile)}, ${msg === true ? 'catMsg()' : "''"})" class="p-2 text-green-600"><i class="fa-brands fa-whatsapp"></i></button>
         <button onclick="delCustomer(${c.id})" class="p-2 text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
       </div>`).join('')
     : '<p class="text-xs text-slate-500">No customers yet.</p>'));
@@ -2889,7 +2929,7 @@ function buildRates() {
 
   const tbl = (t, obj, base, k) => `<div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200"><h2 class="text-xs font-bold text-amber-700 mb-1">${t}</h2>` +
     Object.entries(obj).map(([n, pc]) =>
-      `<div class="flex items-center justify-between gap-2 py-1.5 border-b text-xs"><b>${n}</b><span><input type="number" step="0.01" value="${pc}" class="w-20 border rounded-lg p-1 text-center" onchange="setPur('${k}','${n}',this.value)"> %</span><b>₹${Math.round(base * pc / 100).toLocaleString('en-IN')}</b></div>`
+      `<div class="flex items-center justify-between gap-2 py-1.5 border-b text-xs"><b>${q(n)}</b><span><input type="number" step="0.01" value="${q(pc)}" class="w-20 border rounded-lg p-1 text-center" onchange="setPur(${jsq(k)},${jsq(n)},this.value)"> %</span><b>₹${Math.round(base * pc / 100).toLocaleString('en-IN')}</b></div>`
     ).join('') + '</div>';
 
   b.innerHTML = tbl('GOLD PURITIES (per 10g)', e.gold, g, 'gold') + tbl('SILVER PURITIES (per kg)', e.silver, s, 'silver');

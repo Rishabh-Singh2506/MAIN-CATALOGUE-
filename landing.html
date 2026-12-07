@@ -459,36 +459,60 @@
       }
     }
 
+    let landingPinBusy = false;
     async function loginWithLandingPin() {
+      if (landingPinBusy) return;
       const pin = (document.getElementById('landingPinInput')?.value || '').trim();
+      const identifier = ((document.getElementById('landingEmail')?.value || '').trim()
+        || (document.getElementById('landingPhone')?.value || '').trim()).toLowerCase();
+      if (!identifier) {
+        document.getElementById('landingEmail')?.focus();
+        return setStatus('Enter your registered email or mobile number above, then your PIN.');
+      }
       if (!/^\d{6}$/.test(pin)) return setStatus('Enter valid 6-digit PIN.');
-      const { data, error } = await sb
-        .from('temp_pin_login')
-        .select('store_id, email')
-        .eq('pin', pin)
-        .maybeSingle();
-      if (error || !data?.store_id) return setStatus('Invalid 6-digit PIN.');
 
-      localStorage.setItem('ubc_owner_session', JSON.stringify({
-        store_id: String(data.store_id),
-        username: data.email || 'pin-owner',
-        pin_login: true
-      }));
-      markLandingEntered();
-      window.location.href = './?store=' + encodeURIComponent(data.store_id) + '&addProduct=1';
+      landingPinBusy = true;
+      try {
+        const { data, error } = await sb.functions.invoke('pin-login', { body: { identifier, pin } });
+        if (error || !data?.access_token) {
+          let msg = 'Wrong email/mobile or PIN.';
+          try {
+            const ctx = error?.context && typeof error.context.json === 'function' ? await error.context.json() : null;
+            if (ctx?.error) msg = ctx.error;
+          } catch (e) {}
+          return setStatus(msg);
+        }
+        const { error: setErr } = await sb.auth.setSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token
+        });
+        if (setErr) return setStatus('Login failed. Please try again.');
+
+        const { data: store } = await sb.from('store_settings').select('id').eq('user_id', data.user_id).maybeSingle();
+        if (!store) return setStatus('No store found for this account. Please create an account first.');
+
+        localStorage.setItem('ubc_owner_session', JSON.stringify({
+          store_id: String(store.id),
+          user_id: data.user_id,
+          username: identifier
+        }));
+        try { localStorage.setItem('ubc_last_login_id', identifier); } catch (e) {}
+        markLandingEntered();
+        window.location.href = './?store=' + encodeURIComponent(store.id) + '&addProduct=1';
+      } catch (err) {
+        setStatus('Network error. Please try again.');
+      } finally {
+        landingPinBusy = false;
+      }
     }
 
     async function refreshLandingAuthState() {
       let loggedIn = false;
       try {
         const saved = JSON.parse(localStorage.getItem('ubc_owner_session') || 'null');
-        if (saved && saved.store_id && saved.pin_login) {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user && saved && saved.store_id) {
           loggedIn = true;
-        } else {
-          const { data: { session } } = await sb.auth.getSession();
-          if (session && session.user && saved && saved.store_id) {
-            loggedIn = true;
-          }
         }
       } catch (e) {}
       const authWrap = document.getElementById('landingAuthActions');
