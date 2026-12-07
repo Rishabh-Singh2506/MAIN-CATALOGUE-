@@ -5,6 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal Business Catalogue</title>
+    <meta name="description" content="Digital product catalogue for jewellery and retail shops. Share products on WhatsApp, show live gold and silver rates, and get enquiries.">
+    <meta name="theme-color" content="#b89342">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Jewel Catalogue">
+    <meta property="og:title" content="Digital Catalogue — Share your products on WhatsApp">
+    <meta property="og:description" content="Digital product catalogue for jewellery and retail shops. Share products on WhatsApp, show live gold and silver rates, and get enquiries.">
+    <meta property="og:image" content="https://main-catalogue.vercel.app/assets/icons/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23b89342'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%233d2508'>J</text></svg>">
 
     <link rel="preconnect" href="https://hbsvhyiasgpuwxbkytkd.supabase.co" crossorigin>
@@ -13,7 +27,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 
     <!-- Google Fonts Inter + Playfair Display + Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -24,7 +39,7 @@
     <link rel="stylesheet" href="catalogue-ui/catalogue.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/subscription.css?v=20261204">
     <!-- Prebuilt Tailwind (tools/tailwind). Loaded last, same order as the old CDN. -->
-    <link rel="stylesheet" href="assets/tailwind.css?v=20261207b">
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261207c">
 </head>
 
 <body class="flex justify-center items-start min-h-screen bg-[#f4ede0] p-0 overflow-x-hidden">
@@ -46,7 +61,7 @@
             <div class="bg-[#d4af37] text-white p-4 flex flex-col space-y-1 shadow-md flex-shrink-0">
                 <div class="flex justify-between items-center">
                     <span id="sidebarMobileDisplay" class="text-base font-bold">Add Mobile No.</span>
-                    <button onclick="toggleHamburgerMenu()" class="text-white text-lg focus:outline-none"><i
+                    <button onclick="toggleHamburgerMenu()" aria-label="Close menu" class="text-white text-lg focus:outline-none"><i
                             class="fa-solid fa-xmark"></i></button>
                 </div>
                 <p id="sidebarEmailDisplay" class="text-xs opacity-90 truncate">Add Email in Profile</p>
@@ -184,7 +199,7 @@
             <!-- Top Header Common (Owner) -->
             <div class="owner-top-header bg-[#d4af37] text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0 z-10">
                 <div class="flex items-center space-x-3 min-w-0">
-                    <button onclick="toggleHamburgerMenu()"
+                    <button onclick="toggleHamburgerMenu()" aria-label="Open menu"
                         class="text-xl focus:outline-none hover:opacity-80 transition"><i
                             class="fa-solid fa-bars"></i></button>
                     <h1 id="headerStoreName" class="text-lg font-bold tracking-wide truncate max-w-[180px]">Your Store Name

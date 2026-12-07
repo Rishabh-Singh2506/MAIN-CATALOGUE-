@@ -1,0 +1,17 @@
+{
+  "name": "Jewel Digital Catalogue",
+  "short_name": "Catalogue",
+  "description": "Digital product catalogue for shops. Share products on WhatsApp, show gold and silver rates, take enquiries.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf6ee",
+  "theme_color": "#b89342",
+  "lang": "hi",
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
