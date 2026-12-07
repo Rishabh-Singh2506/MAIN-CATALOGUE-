@@ -602,7 +602,9 @@ async function loadAllDataFromSupabase() {
 }
 
 function routeInitialScreen() {
+  navReplaceMode = true;
   const params = new URLSearchParams(window.location.search);
+  const hashTarget = navParseHash();
   const pid = params.get('product');
   const forceCat = params.get('catalogue');
   const openAddProduct = params.get('addProduct') === '1';
@@ -629,6 +631,8 @@ function routeInitialScreen() {
       switchScreen('viewCatalogueScreen');
       openAuthModal(authParam);
     }
+  } else if (!pid && hashTarget && navGo(hashTarget)) {
+    // Restored the screen the user was on before refresh.
   } else if (isOwner && !forceCat && !pid) {
     switchScreen('dashboardScreen');
   } else {
@@ -636,6 +640,21 @@ function routeInitialScreen() {
   }
 
   if (pid) { openProduct(Number(pid)); }
+
+  if (isOwner) {
+    let t = null;
+    try { t = sessionStorage.getItem('ubc_tab'); } catch (e) {}
+    if (t === 'customers' || t === 'finance') switchTab(t);
+  }
+
+  // One-time URL flags are done now; remove them so a refresh does not repeat them.
+  try {
+    const clean = new URLSearchParams(window.location.search);
+    ['addProduct', 'auth', 'forgotPin', 'from', 'product', 'catalogue'].forEach(k => clean.delete(k));
+    const qs = clean.toString();
+    history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  } catch (e) {}
+  navReplaceMode = false;
 
   if (params.get('forgotPin') === '1' && !isOwner) {
     startForgotPin();
@@ -666,6 +685,8 @@ function switchTab(tabName) {
   if (catContent) catContent.classList.add('hidden');
   if (custContent) custContent.classList.add('hidden');
   if (finContent) finContent.classList.add('hidden');
+
+  try { sessionStorage.setItem('ubc_tab', tabName); } catch (e) {}
 
   if (tabName === 'catalogue') {
     if (catTab) catTab.className = activeClass;
@@ -727,7 +748,99 @@ function switchScreen(screenId) {
     renderProductTypeDropdown();
     onProductTypeChange();
   }
+  navRecord(screenId);
 }
+
+/* ---------- URL router: refresh keeps screen, Back button works ---------- */
+const NAV_HASH = {
+  dashboardScreen: 'dashboard', addProductScreen: 'add-product', viewCatalogueScreen: 'catalogue',
+  storeProfileScreen: 'profile', editProfileScreen: 'edit-profile', categoriesScreen: 'categories',
+  metalRatesScreen: 'rates', settingsScreen: 'settings', productDetailScreen: 'product'
+};
+let navCurrent = null, navFromPop = false, navReplaceMode = false;
+
+function navStateFor(screenId) {
+  const h = NAV_HASH[screenId];
+  if (!h) return null;
+  if (screenId === 'productDetailScreen') {
+    const pid = $('productDetailScreen')?.dataset.pid;
+    return pid ? { screen: screenId, pid, hash: 'product-' + pid } : null;
+  }
+  return { screen: screenId, hash: h };
+}
+
+function navParseHash() {
+  const h = decodeURIComponent((location.hash || '').slice(1));
+  const m = /^product-(\d+)$/.exec(h);
+  if (m) return { screen: 'productDetailScreen', pid: m[1], hash: h };
+  const id = Object.keys(NAV_HASH).find(k => NAV_HASH[k] === h && k !== 'productDetailScreen');
+  return id ? { screen: id, hash: h } : null;
+}
+
+function navRecord(screenId) {
+  const st = navStateFor(screenId);
+  if (!st) return;
+  if (!navFromPop) {
+    const url = location.pathname + location.search + '#' + st.hash;
+    try {
+      if (navReplaceMode || !navCurrent) history.replaceState(st, '', url);
+      else if (navCurrent.hash !== st.hash) history.pushState(st, '', url);
+    } catch (e) {}
+  }
+  navCurrent = st;
+}
+
+// Opens a screen from a saved state. Returns false if it cannot be shown.
+function navGo(st) {
+  if (!st || !st.screen) return false;
+  if (st.screen === 'productDetailScreen') {
+    if (!productsList.some(x => String(x.id) === String(st.pid))) return false;
+    openProduct(Number(st.pid));
+    return true;
+  }
+  if (st.screen === 'settingsScreen') { if (!isOwner) return false; settingsScreen(); return true; }
+  if (st.screen === 'addProductScreen' && !isOwner) return false;
+  switchScreen(st.screen);
+  return true;
+}
+
+function navOverlayOpen() {
+  const open = id => { const el = $(id); return !!el && !el.classList.contains('hidden'); };
+  const sb = $('hamburgerSidebar');
+  return open('uiModal') || open('modalOverlay') || open('lightbox') || (!!sb && !sb.classList.contains('-translate-x-full'));
+}
+
+function navCloseOverlays() {
+  try { closeModals(); } catch (e) {}
+  try { closeUI(); } catch (e) {}
+  if ($('lightbox')) $('lightbox').classList.add('hidden');
+  const sb = $('hamburgerSidebar');
+  if (sb && !sb.classList.contains('-translate-x-full')) toggleHamburgerMenu();
+}
+
+window.addEventListener('popstate', e => {
+  // Back while a popup is open: just close the popup and stay on the same screen.
+  if (navOverlayOpen()) {
+    navCloseOverlays();
+    if (navCurrent) {
+      try { history.pushState(navCurrent, '', location.pathname + location.search + '#' + navCurrent.hash); } catch (err) {}
+    }
+    return;
+  }
+  const target = (e.state && e.state.screen) ? e.state : navParseHash();
+  navFromPop = true;
+  try {
+    if (!navGo(target)) switchScreen(isOwner ? 'dashboardScreen' : 'viewCatalogueScreen');
+  } finally {
+    navFromPop = false;
+  }
+});
+
+// Links with href="#" must not change the URL (they broke Back/refresh).
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href="#"]');
+  if (a) e.preventDefault();
+}, true);
 
 function toggleHamburgerMenu() {
   const sidebar = $('hamburgerSidebar');
@@ -1380,9 +1493,8 @@ function updateSlideshowWithProducts() {
   wrapper.classList.remove('hidden');
 
   if ($('slideTitle1')) $('slideTitle1').innerText = S.name || 'Exclusive Collection';
-  if (productsList.length > 0 && productsList[0].images && productsList[0].images[0]) {
-    if ($('slideImg2')) $('slideImg2').src = productsList[0].images[0];
-  }
+  const firstImg = productsList.length > 0 && productsList[0].images ? safeUrl(productsList[0].images[0]) : '';
+  if (firstImg && $('slideImg2')) $('slideImg2').src = firstImg;
 }
 
 /* ==========================================
@@ -2832,6 +2944,7 @@ function openProduct(id) {
     if ($('appMainContainer')) $('appMainContainer').appendChild(s);
   }
 
+  s.dataset.pid = String(p.id);
   const imgs = (p.images || []).map(safeUrl).filter(Boolean);
   const im = imgs.length ? imgs : [IMG], v = S.extra.view;
   const chip = t => `<span class="bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1 rounded-full">${t}</span>`;

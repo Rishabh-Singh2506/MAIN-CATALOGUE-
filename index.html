@@ -19,12 +19,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     <!-- Custom CSS File Link -->
-    <link rel="stylesheet" href="style.css?v=20261204">
+    <link rel="stylesheet" href="style.css?v=20261207">
     <link rel="stylesheet" href="catalogue-ui/design-tokens.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/catalogue.css?v=20261204">
     <link rel="stylesheet" href="catalogue-ui/subscription.css?v=20261204">
     <!-- Prebuilt Tailwind (tools/tailwind). Loaded last, same order as the old CDN. -->
-    <link rel="stylesheet" href="assets/tailwind.css?v=20261207">
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261207b">
 </head>
 
 <body class="flex justify-center items-start min-h-screen bg-[#f4ede0] p-0 overflow-x-hidden">
@@ -182,8 +182,8 @@
         <div id="ownerDashboardWrapper" class="hidden flex-col flex-1 h-full overflow-hidden">
 
             <!-- Top Header Common (Owner) -->
-            <div class="bg-[#d4af37] text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0 z-10">
-                <div class="flex items-center space-x-3">
+            <div class="owner-top-header bg-[#d4af37] text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0 z-10">
+                <div class="flex items-center space-x-3 min-w-0">
                     <button onclick="toggleHamburgerMenu()"
                         class="text-xl focus:outline-none hover:opacity-80 transition"><i
                             class="fa-solid fa-bars"></i></button>
@@ -244,8 +244,8 @@
                 <div class="p-4 space-y-4">
                     <!-- Trial & Storage Quota Widget -->
                     <div id="ownerDashSubWidget"></div>
-                    <!-- Feature Tiles Vertical Large Buttons -->
-                    <div class="flex flex-col gap-3">
+                    <!-- Feature Tiles: 1 column on phone, 2 on tablet/laptop, 3 on big screens -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
                         <div onclick="switchScreen('addProductScreen')"
                             class="bg-white border-2 border-amber-300 rounded-2xl p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-amber-50/50 transition relative group">
                             <div class="flex items-center space-x-4">
@@ -1720,7 +1720,7 @@
 
     <!-- Supabase JS (pinned, self-hosted). Razorpay + QR load on demand. -->
     <script src="assets/vendor/supabase-2.120.0.min.js"></script>
-    <script src="script.js?v=20261207"></script>
+    <script src="script.js?v=20261207b"></script>
     <script src="catalogue-ui/footer-modals.js?v=20261204"></script>
     <script src="catalogue-ui/search-autocomplete.js?v=20261204"></script>
     <script src="catalogue-ui/subscription.js?v=20261204-rzp2"></script>

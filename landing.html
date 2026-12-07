@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="catalogue-ui/design-tokens.css?v=20261204" />
   <link rel="stylesheet" href="catalogue-ui/catalogue.css?v=20261204" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261207" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261207b" />
   <script src="assets/vendor/supabase-2.120.0.min.js"></script>
   <style>
     body {
@@ -110,7 +110,7 @@
             <span class="w-9 h-10 rounded-xl bg-[#faf6ee] border border-[#dfd3b9] flex items-center justify-center text-[#8f6e27]">
               <i class="fa-regular fa-envelope text-base"></i>
             </span>
-            <input id="landingEmail" type="email" placeholder="Enter Email Address *"
+            <input id="landingEmail" type="email" autocomplete="email" placeholder="Enter Email Address *"
               class="flex-1 border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2.5 text-sm text-[#2c221e] placeholder-[#9c8c78] focus:outline-none focus:border-[#b89342] transition" />
           </div>
 
@@ -118,7 +118,7 @@
             <span class="w-9 h-10 rounded-xl bg-[#faf6ee] border border-[#dfd3b9] flex items-center justify-center text-[#8f6e27]">
               <i class="fa-solid fa-phone text-sm"></i>
             </span>
-            <input id="landingPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="Enter 10-Digit Phone Number *"
+            <input id="landingPhone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="15" placeholder="Enter 10-Digit Phone Number *"
               class="flex-1 border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2.5 text-sm text-[#2c221e] placeholder-[#9c8c78] focus:outline-none focus:border-[#b89342] transition" />
           </div>
 
@@ -139,7 +139,7 @@
         <!-- Step 2: 6-Digit Email OTP Verification on Landing -->
         <div id="landingOtpStep" class="hidden space-y-3 bg-[#faf6ee] border border-[#dfd3b9] rounded-2xl p-4">
           <p id="landingOtpHint" class="text-xs font-bold text-[#5c1d24] text-center">OTP sent to your email</p>
-          <input id="landingOtpInput" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-Digit OTP"
+          <input id="landingOtpInput" type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-Digit OTP"
             class="w-full border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2.5 text-sm text-center font-bold tracking-widest text-[#2c221e] focus:outline-none focus:border-[#b89342]" />
           <button id="landingVerifyOtpBtn" type="button" onclick="verifyLandingOtpAndOpenAddProduct()"
             class="w-full bg-[#5c1d24] hover:bg-[#4a151b] text-white font-bold py-3 rounded-xl shadow-md text-sm transition">
@@ -153,16 +153,18 @@
 
         <!-- Temporary 6-Digit PIN Login (No OTP) -->
         <div id="landingPinSection" class="pt-2 border-t border-[#dfd3b9]/70 space-y-2">
-          <label class="block text-[11px] font-bold text-[#6d5d4e]">Quick 6-Digit PIN Login</label>
+          <label for="landingPinInput" class="block text-[11px] font-bold text-[#6d5d4e]">Quick 6-Digit PIN Login</label>
+          <p id="t_pin_hint" class="text-[11px] text-[#9c8c78] -mt-1">ऊपर ईमेल या मोबाइल नंबर भरें, फिर PIN डालें।</p>
           <div class="flex items-center gap-2">
-            <input id="landingPinInput" type="password" maxlength="6" inputmode="numeric" placeholder="6-digit PIN"
+            <input id="landingPinInput" type="password" maxlength="6" inputmode="numeric" autocomplete="current-password" placeholder="6-digit PIN"
               class="flex-1 border border-[#dfd3b9] bg-white rounded-xl px-3.5 py-2 text-sm text-[#2c221e] tracking-widest focus:outline-none focus:border-[#b89342]" />
             <button type="button" onclick="loginWithLandingPin()"
               class="bg-[#5c1d24] hover:bg-[#4a151b] text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">
               PIN Login
             </button>
           </div>
-          <div class="flex justify-end">
+          <div class="flex items-center justify-between">
+            <a href="./?from=landing&auth=login" onclick="markLandingEntered()" id="t_otp_login" class="text-[11px] font-bold text-[#5c1d24] hover:underline py-1">Email OTP से लॉगिन</a>
             <a href="./?from=landing&auth=login&forgotPin=1" onclick="markLandingEntered()" class="text-[11px] font-bold text-[#8f6e27] hover:underline py-1">Forgot PIN?</a>
           </div>
         </div>
@@ -230,7 +232,9 @@
         btn_next: 'सेव करें व आगे बढ़ें',
         skip_link: 'सीधे कैटलॉग देखें →',
         create_acc: 'नया अकाउंट बनाएं',
-        how_works: 'ऐप कैसे काम करता है?'
+        how_works: 'ऐप कैसे काम करता है?',
+        pin_hint: 'ऊपर ईमेल या मोबाइल नंबर भरें, फिर PIN डालें।',
+        otp_login: 'Email OTP से लॉगिन'
       },
       en: {
         made_in_india_sub: 'You are using an app made in India.',
@@ -239,7 +243,9 @@
         btn_next: 'Save & Continue',
         skip_link: 'Open Catalogue Directly →',
         create_acc: 'Create New Account',
-        how_works: 'How app works ?'
+        how_works: 'How app works ?',
+        pin_hint: 'Fill email or mobile above, then enter your PIN.',
+        otp_login: 'Login with Email OTP'
       },
       bn: {
         made_in_india_sub: 'আপনি ভারতে তৈরি অ্যাপ ব্যবহার করছেন।',
@@ -248,7 +254,9 @@
         btn_next: 'সেভ করে এগিয়ে যান',
         skip_link: 'সরাসরি ক্যাটালগ দেখুন →',
         create_acc: 'নতুন অ্যাকাউন্ট তৈরি করুন',
-        how_works: 'অ্যাপ কীভাবে কাজ করে?'
+        how_works: 'অ্যাপ কীভাবে কাজ করে?',
+        pin_hint: 'উপরে ইমেইল বা মোবাইল দিন, তারপর PIN দিন।',
+        otp_login: 'ইমেইল OTP দিয়ে লগইন'
       },
       ta: {
         made_in_india_sub: 'நீங்கள் இந்தியாவில் உருவாக்கப்பட்ட செயலியைப் பயன்படுத்துகிறீர்கள்.',
@@ -257,7 +265,9 @@
         btn_next: 'சேமித்து தொடரவும்',
         skip_link: 'பட்டியலை நேரடியாகக் காண்க →',
         create_acc: 'புதிய கணக்கை உருவாக்கவும்',
-        how_works: 'செயலி எப்படி செயல்படுகிறது?'
+        how_works: 'செயலி எப்படி செயல்படுகிறது?',
+        pin_hint: 'மேலே மின்னஞ்சல் அல்லது மொபைல் எண்ணை உள்ளிட்டு PIN ஐ உள்ளிடவும்.',
+        otp_login: 'மின்னஞ்சல் OTP மூலம் உள்நுழைக'
       }
     };
 
@@ -281,6 +291,17 @@
         if (el) el.textContent = v;
       });
     }
+
+    // Enter key submits the right step.
+    document.addEventListener('DOMContentLoaded', () => {
+      const onEnter = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fn(); } });
+      };
+      onEnter('landingPinInput', () => loginWithLandingPin());
+      onEnter('landingOtpInput', () => verifyLandingOtpAndOpenAddProduct());
+      onEnter('landingPhone', () => continueToApp());
+    });
 
     function setStatus(msg, isOk) {
       const el = document.getElementById('statusMsg');

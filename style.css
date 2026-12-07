@@ -271,3 +271,50 @@ html, body {
     outline: 3px solid rgba(184, 147, 66, 0.55);
     outline-offset: 2px;
 }
+
+/* ==========================================================
+   Responsive: fits phone, tablet, laptop, desktop and TV.
+   Uses rem sizing, so browser zoom in/out keeps working.
+   ========================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Phones: stop iOS auto-zoom when typing (inputs need 16px text). */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select:not(.app-lang-select),
+  textarea { font-size: 16px !important; }
+}
+
+/* Owner header on phones: icon-only buttons so nothing is cut off. */
+@media (max-width: 639px) {
+  .owner-top-header { padding-left: 12px; padding-right: 12px; }
+  .owner-top-header > div:last-child > * + * { margin-left: 6px !important; }
+  .owner-top-header a[title="Home"] span,
+  .owner-top-header button[title="View Catalogue"] span,
+  .owner-top-header .cat-nav-upgrade-btn [data-sub-nav-label] { display: none !important; }
+  .owner-top-header a[title="Home"],
+  .owner-top-header button[title="View Catalogue"] { padding: 8px 10px !important; }
+}
+
+/* Very small phones: keep the store name readable. Store Profile stays in the side menu. */
+@media (max-width: 379px) {
+  .owner-top-header > div:first-child { overflow: hidden; }
+  .owner-top-header button[title="Store Profile"] { display: none !important; }
+}
+
+/* Visitor header on small phones: give the store name room.
+   Upgrade stays available in the 3-dot menu. */
+@media (max-width: 479px) {
+  .cat-live-header { padding-left: 12px; padding-right: 12px; }
+  .cat-live-actions > * + * { margin-left: 4px !important; }
+  .cat-live-actions .cat-nav-upgrade-btn { display: none !important; }
+}
+
+/* Large screens and TVs: scale the whole UI up a little. */
+@media (min-width: 1800px) { html { font-size: 112.5%; } }
+@media (min-width: 2500px) { html { font-size: 137.5%; } }
+
+/* Respect users who turn off animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
